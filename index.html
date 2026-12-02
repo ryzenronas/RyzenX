@@ -1,1663 +1,2216 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZEND'XUS</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RYZEN | Digital Studio, Design</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Orbitron:wght@700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #030509;
+            --bg-surface: rgba(11, 16, 28, 0.74);
+            --border-glass: rgba(0, 240, 255, 0.22);
+            --neon-blue: #00f0ff;
+            --neon-green: #00ff88;
+            --neon-purple: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-display: 'Orbitron', sans-serif;
+            --font-tech: 'Chakra Petch', sans-serif;
+            --font-body: 'Space Grotesk', sans-serif;
+        }
 
-<!-- Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/azonix">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.65;
+        }
 
-:root{
-  --bg:#04040a;
-  --panel:#0c0c18;
-  --panel2:#131324;
-  --panel3:#1a1a30;
-  --purple:#8b5cf6;
-  --purple-light:#a78bfa;
-  --blue:#38bdf8;
-  --pink:#ec4899;
-  --green:#1ed760;
-  --text:#f5f3ff;
-  --muted:#8e8ca8;
-  --border:rgba(255,255,255,0.08);
-  --glow:0 0 30px rgba(139,92,246,0.3);
-  --glow-blue:0 0 30px rgba(56,189,248,0.3);
-}
+        /* =========================================
+           1. LOADING SCREEN
+           ========================================= */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #030509;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
 
-html,body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:'Space Grotesk',sans-serif;
-  min-height:100vh;
-  overflow-x:hidden;
-  line-height:1.6;
-}
+        #preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
 
-h1,h2,h3,.logo,.loader-logo,.nav-title,.btn,.heading{
-  font-family:'Azonix','Space Grotesk',sans-serif;
-  letter-spacing:.05em;
-}
+        .loader-orbit {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            display: grid;
+            place-items: center;
+        }
 
-button,input,select,textarea{font-family:'Space Grotesk',sans-serif;}
+        .loader-circle {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--neon-blue);
+            border-right-color: var(--neon-green);
+            animation: spinLoader 0.95s linear infinite;
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
+        }
 
-::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--purple);border-radius:10px}
-::-webkit-scrollbar-thumb:hover{background:var(--purple-light)}
+        .loader-brand {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: #fff;
+        }
 
-/* ===== AMBIENT BACKGROUND ORBS ===== */
-.ambient-bg{
-  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
-}
-.ambient-orb-1{
-  position:absolute;top:-15%;left:-10%;width:500px;height:500px;border-radius:50%;
-  background:radial-gradient(circle,rgba(139,92,246,0.14),transparent 70%);
-  filter:blur(60px);animation:orbFloat 14s ease-in-out infinite alternate;
-}
-.ambient-orb-2{
-  position:absolute;bottom:-15%;right:-10%;width:600px;height:600px;border-radius:50%;
-  background:radial-gradient(circle,rgba(56,189,248,0.12),transparent 70%);
-  filter:blur(70px);animation:orbFloat 18s ease-in-out infinite alternate-reverse;
-}
-@keyframes orbFloat{
-  0%{transform:translate(0,0) scale(1)}
-  100%{transform:translate(40px,30px) scale(1.1)}
-}
+        .loader-brand span {
+            color: var(--neon-blue);
+        }
 
-/* ===== GOD-TIER QUANTUM LOADER ===== */
-#loader{
-  position:fixed;inset:0;background:radial-gradient(circle at center,#120d29 0%,#04040a 100%);z-index:99999;
-  display:flex;align-items:center;justify-content:center;flex-direction:column;
-  transition:opacity 0.7s cubic-bezier(0.25,0.46,0.45,0.94),visibility 0.7s;
-  overflow:hidden;
-}
-.loader-grid{
-  position:absolute;inset:0;
-  background-image:linear-gradient(rgba(139,92,246,0.08) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(139,92,246,0.08) 1px,transparent 1px);
-  background-size:45px 45px;animation:gridShift 15s linear infinite;
-}
-@keyframes gridShift{0%{background-position:0 0}100%{background-position:45px 45px}}
+        .loader-label {
+            font-family: var(--font-tech);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: var(--neon-green);
+            text-transform: uppercase;
+        }
 
-.loader-ring-container{
-  position:relative;width:210px;height:210px;display:flex;align-items:center;justify-content:center;
-}
-.loader-orbit-1{
-  position:absolute;inset:0;border-radius:50%;
-  border:2px dashed rgba(139,92,246,0.45);
-  animation:orbitSpin 10s linear infinite;
-}
-.loader-orbit-2{
-  position:absolute;inset:16px;border-radius:50%;
-  border:2.5px solid transparent;border-top-color:var(--blue);border-bottom-color:var(--pink);
-  animation:orbitSpinReverse 3.5s linear infinite;
-}
-.loader-orbit-3{
-  position:absolute;inset:34px;border-radius:50%;
-  border:1.5px solid rgba(56,189,248,0.3);
-  animation:orbitSpin 5s linear infinite;
-}
-@keyframes orbitSpin{to{transform:rotate(360deg)}}
-@keyframes orbitSpinReverse{to{transform:rotate(-360deg)}}
+        @keyframes spinLoader {
+            to { transform: rotate(360deg); }
+        }
 
-.loader-core{
-  width:90px;height:90px;
-  background:radial-gradient(circle at 30% 30%,#c084fc,#6366f1 60%,#1e1b4b);
-  border-radius:50%;
-  box-shadow:0 0 50px rgba(139,92,246,0.8),inset 0 0 20px rgba(255,255,255,0.6);
-  display:grid;place-items:center;
-  animation:corePulse 2.2s ease-in-out infinite;
-  position:relative;z-index:2;
-}
-.loader-core span{
-  font-family:'Azonix',sans-serif;
-  font-size:2.6rem;font-weight:900;color:#fff;
-  text-shadow:0 0 20px #fff,0 0 40px var(--blue);
-  letter-spacing:0;line-height:1;
-}
-@keyframes corePulse{0%,100%{transform:scale(0.92)}50%{transform:scale(1.06)}}
+        /* =========================================
+           2. BACKGROUND CANVAS, SPOTLIGHT & AMBIENT
+           ========================================= */
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+        }
 
-.loader-logo{
-  font-size:2.3rem;font-weight:900;letter-spacing:10px;margin-top:36px;
-  background:linear-gradient(135deg,#fff,#c084fc,#38bdf8);
-  background-size:300% 300%;color:transparent;background-clip:text;
-  animation:gradientShift 3s ease infinite;position:relative;z-index:2;
-}
-@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            z-index: -2;
+            pointer-events: none;
+            animation: gridDrift 22s linear infinite;
+        }
 
-.loader-sub{
-  font-size:0.62rem;color:var(--muted);letter-spacing:6px;margin-top:10px;
-  animation:pulseText 1.4s infinite;position:relative;z-index:2;
-}
-@keyframes pulseText{0%,100%{opacity:0.4}50%{opacity:1}}
+        @keyframes gridDrift {
+            0% { background-position: 0 0; }
+            100% { background-position: 48px 48px; }
+        }
 
-.loader-bar-wrap{
-  width:270px;height:4px;background:rgba(255,255,255,0.06);border-radius:20px;
-  margin-top:26px;overflow:hidden;border:1px solid var(--border);position:relative;z-index:2;
-}
-.loader-progress{
-  width:0%;height:100%;background:linear-gradient(90deg,var(--purple),var(--blue),var(--pink));
-  border-radius:20px;box-shadow:0 0 20px var(--purple);transition:width 0.1s ease;
-}
-.loader-percent{
-  margin-top:10px;font-size:0.75rem;color:var(--purple-light);
-  font-family:'Azonix',sans-serif;letter-spacing:2px;position:relative;z-index:2;
-}
+        .cursor-glow {
+            position: fixed;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.12) 0%, rgba(0, 255, 136, 0.04) 40%, transparent 70%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: -1;
+        }
 
-/* ===== ANIMATED TOAST NOTIFICATIONS ===== */
-#toastContainer{
-  position:fixed;top:22px;right:22px;z-index:99998;
-  display:flex;flex-direction:column;gap:12px;max-width:360px;width:calc(100% - 44px);pointer-events:none;
-}
-.toast{
-  background:rgba(15,15,28,0.95);backdrop-filter:blur(18px);
-  border:1px solid rgba(139,92,246,0.4);border-radius:16px;padding:14px 18px;
-  box-shadow:0 15px 40px rgba(0,0,0,0.7),0 0 25px rgba(139,92,246,0.2);
-  display:flex;align-items:center;gap:14px;pointer-events:auto;
-  transform:translateX(120%) scale(0.9);opacity:0;
-  transition:transform 0.45s cubic-bezier(0.175,0.885,0.32,1.275),opacity 0.35s ease;
-}
-.toast.show{transform:translateX(0) scale(1);opacity:1}
-.toast.hide{transform:translateX(120%) scale(0.9);opacity:0}
-.toast-icon{
-  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  background:rgba(139,92,246,0.2);color:var(--purple-light);flex-shrink:0;
-}
-.toast.success .toast-icon{background:rgba(30,215,96,0.2);color:var(--green)}
-.toast.error .toast-icon{background:rgba(239,68,68,0.2);color:#ef4444}
-.toast-content{flex:1;min-width:0}
-.toast-title{font-size:0.78rem;font-weight:700;letter-spacing:1px;font-family:'Azonix',sans-serif}
-.toast-desc{font-size:0.76rem;color:var(--muted);margin-top:2px}
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -2;
+            pointer-events: none;
+            opacity: 0.36;
+            animation: floatOrb 12s infinite alternate ease-in-out;
+        }
 
-/* ===== SIDEBAR & OVERLAY (100% FIXED OPEN/CLOSE) ===== */
-.sidebar-overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(5px);
-  z-index:999;opacity:0;visibility:hidden;transition:opacity 0.35s ease,visibility 0.35s ease;
-}
-.sidebar-overlay.show{opacity:1;visibility:visible}
+        .orb-1 {
+            width: 380px;
+            height: 380px;
+            background: var(--neon-blue);
+            top: -110px;
+            left: -90px;
+        }
 
-.sidebar{
-  position:fixed;top:0;left:0;width:270px;height:100vh;
-  background:rgba(10,10,20,0.96);backdrop-filter:blur(24px);
-  border-right:1px solid var(--border);padding:26px 18px;z-index:1000;
-  transition:transform 0.4s cubic-bezier(0.22,1,0.36,1);
-  display:flex;flex-direction:column;
-}
-body.sidebar-collapsed .sidebar{
-  transform:translateX(-100%);
-}
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--neon-green);
+            bottom: -120px;
+            right: -90px;
+            animation-delay: -6s;
+        }
 
-.sidebar-header{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:6px 8px 32px;
-}
-.logo{
-  font-size:1.45rem;font-weight:900;letter-spacing:4px;
-  background:linear-gradient(135deg,#fff,#c084fc);
-  color:transparent;background-clip:text;
-}
-.logo span{color:var(--blue);background:none;-webkit-text-fill-color:var(--blue)}
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(55px, 45px) scale(1.15); }
+        }
 
-.close-sidebar-btn{
-  background:rgba(255,255,255,0.05);border:1px solid var(--border);
-  color:var(--muted);width:34px;height:34px;border-radius:10px;
-  display:grid;place-items:center;cursor:pointer;transition:all 0.25s;
-}
-.close-sidebar-btn:hover{
-  background:rgba(139,92,246,0.2);color:#fff;border-color:var(--purple);transform:rotate(90deg);
-}
+        /* =========================================
+           3. TOP SCROLL PROGRESS & NAVBAR
+           ========================================= */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green), var(--neon-purple));
+            z-index: 1002;
+            box-shadow: 0 0 12px var(--neon-green);
+        }
 
-.nav-title{
-  font-size:0.6rem;color:#5a5875;letter-spacing:3px;
-  margin:16px 10px 8px;font-weight:700;
-}
-.nav-item{
-  display:flex;align-items:center;gap:14px;padding:13px 15px;
-  margin-bottom:5px;border-radius:14px;color:#9492ad;font-size:0.85rem;
-  font-weight:500;cursor:pointer;transition:all 0.28s cubic-bezier(0.2,0.9,0.4,1);
-  border-left:3px solid transparent;position:relative;overflow:hidden;
-}
-.nav-item:hover,.nav-item.active{background:rgba(139,92,246,0.14);color:#fff}
-.nav-item.active{
-  border-left-color:var(--purple);background:rgba(139,92,246,0.2);
-  box-shadow:0 0 25px rgba(139,92,246,0.18);
-}
-.nav-item .material-icons-round{font-size:1.3rem;width:24px;text-align:center;transition:transform 0.25s}
-.nav-item:hover .material-icons-round{transform:scale(1.18);color:var(--purple-light)}
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(3, 5, 9, 0.8);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.14);
+            transition: box-shadow 0.3s ease, background 0.3s ease;
+        }
 
-.sidebar-bottom{
-  margin-top:auto;padding:16px;background:var(--panel2);
-  border:1px solid var(--border);border-radius:16px;font-size:0.75rem;
-}
-.sidebar-bottom strong{font-family:'Azonix',sans-serif;letter-spacing:1px;font-size:0.68rem;color:var(--purple-light)}
-.sidebar-bottom p{color:var(--muted);font-size:0.68rem;margin-top:4px}
+        header.scrolled {
+            background: rgba(3, 5, 9, 0.94);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7);
+        }
 
-/* ===== MAIN WRAPPER ===== */
-.main{
-  margin-left:270px;padding:28px 40px;min-height:100vh;position:relative;z-index:1;
-  transition:margin-left 0.4s cubic-bezier(0.22,1,0.36,1);
-}
-body.sidebar-collapsed .main{
-  margin-left:0;
-}
+        .nav-container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0.95rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-.topbar{
-  display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;
-  background:rgba(12,12,24,0.75);backdrop-filter:blur(16px);
-  border:1px solid var(--border);padding:12px 20px;border-radius:18px;
-}
-.topbar-left{display:flex;align-items:center;gap:14px}
-.menu-btn{
-  background:var(--panel2);border:1px solid var(--border);
-  color:white;width:42px;height:42px;border-radius:12px;cursor:pointer;
-  display:grid;place-items:center;transition:all 0.25s;
-}
-.menu-btn:hover{border-color:var(--purple);box-shadow:var(--glow);transform:scale(1.05)}
-.topbar-status{
-  display:flex;align-items:center;gap:8px;font-size:0.7rem;
-  font-family:'Azonix',sans-serif;color:var(--muted);letter-spacing:1.5px;
-}
+        .brand-logo {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1.5rem;
+            letter-spacing: 2.5px;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
 
-/* ===== PAGE TRANSITIONS ===== */
-.page{display:none}
-.page.active{display:block;animation:pageGlide 0.45s cubic-bezier(0.16,1,0.3,1) forwards}
-@keyframes pageGlide{
-  from{opacity:0;transform:translateY(18px) scale(0.985);filter:blur(4px)}
-  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
-}
+        .brand-logo span {
+            color: var(--neon-blue);
+            text-shadow: 0 0 16px rgba(0, 240, 255, 0.8);
+        }
 
-/* ===== HERO ===== */
-.hero{
-  padding:46px 42px;
-  background:radial-gradient(circle at 90% 10%,rgba(56,189,248,0.18),transparent 45%),
-             radial-gradient(circle at 10% 90%,rgba(139,92,246,0.22),transparent 50%),
-             linear-gradient(135deg,#15112c 0%,#0c1222 100%);
-  border:1px solid rgba(139,92,246,0.35);border-radius:26px;margin-bottom:28px;
-  position:relative;overflow:hidden;box-shadow:0 15px 50px rgba(139,92,246,0.12);
-}
-.hero small{
-  color:var(--purple-light);letter-spacing:4px;font-size:0.65rem;font-weight:700;
-  font-family:'Azonix',sans-serif;
-}
-.hero h1{font-size:clamp(2rem,4.5vw,3.2rem);margin:14px 0 12px;font-weight:800;line-height:1.18}
-.hero h1 span{
-  background:linear-gradient(90deg,#c084fc,#38bdf8,#ec4899);
-  background-size:200% auto;color:transparent;background-clip:text;
-  animation:gradientShift 4s linear infinite;
-}
-.hero p{font-size:0.92rem;line-height:1.85;color:#b5b3cc;max-width:600px;font-weight:300}
-.hero p strong{color:var(--purple-light);font-weight:600}
+        .nav-links {
+            display: flex;
+            gap: 1.7rem;
+            list-style: none;
+        }
 
-/* ===== BUTTONS ===== */
-.btn{
-  background:linear-gradient(135deg,var(--purple),#6366f1);
-  border:0;color:white;padding:13px 26px;border-radius:14px;
-  font-size:0.72rem;font-weight:700;letter-spacing:1.5px;margin-top:20px;
-  transition:all 0.28s cubic-bezier(0.2,0.9,0.4,1);
-  box-shadow:0 6px 24px rgba(139,92,246,0.35);
-  position:relative;overflow:hidden;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-}
-.btn::before{
-  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);
-  transition:left 0.55s;
-}
-.btn:hover::before{left:100%}
-.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 32px rgba(139,92,246,0.55)}
-.btn:active{transform:translateY(1px) scale(0.98)}
-.btn .material-icons-round{font-size:1.1rem}
+        .nav-links a {
+            font-family: var(--font-tech);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.94rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            padding: 0.25rem 0;
+            transition: color 0.25s ease;
+        }
 
-.back-btn{
-  background:var(--panel2);border:1px solid var(--border);
-  padding:10px 18px;font-size:0.7rem;box-shadow:none;margin-top:0;
-}
-.back-btn:hover{border-color:var(--purple);box-shadow:var(--glow);transform:translateY(-2px)}
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
 
-/* ===== CARDS & GRIDS ===== */
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.card{
-  padding:28px 24px;background:var(--panel);border:1px solid var(--border);
-  border-radius:20px;transition:all 0.35s cubic-bezier(0.2,0.9,0.4,1);min-width:0;
-  backdrop-filter:blur(10px);position:relative;overflow:hidden;
-  display:flex;flex-direction:column;
-}
-.card:hover{
-  border-color:rgba(139,92,246,0.55);transform:translateY(-6px);
-  box-shadow:0 22px 45px -12px rgba(139,92,246,0.32);
-}
-.card-icon{
-  width:50px;height:50px;display:grid;place-items:center;
-  background:rgba(139,92,246,0.14);border-radius:15px;margin-bottom:18px;
-  color:var(--purple-light);transition:all 0.35s;
-}
-.card:hover .card-icon{
-  background:rgba(139,92,246,0.28);transform:scale(1.1) rotate(5deg);
-  box-shadow:0 0 22px rgba(139,92,246,0.35);
-}
-.card-icon .material-icons-round{font-size:1.75rem}
-.card h3{font-size:1rem;margin-bottom:8px;font-weight:600}
-.card p{font-size:0.82rem;color:var(--muted);line-height:1.75;font-weight:300}
-.card .btn{margin-top:auto;align-self:flex-start}
-.tool-card{cursor:pointer}
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: #fff;
+        }
 
-/* ===== BOX ===== */
-.box{
-  background:var(--panel);border:1px solid var(--border);
-  padding:28px;border-radius:20px;margin-top:22px;transition:all 0.3s;
-}
-.box:hover{border-color:rgba(139,92,246,0.35)}
-.box h3{font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:10px}
-.box p{font-size:0.86rem;color:var(--muted);line-height:1.85;font-weight:300}
+        .nav-links a:hover::after,
+        .nav-links a.active-link::after {
+            width: 100%;
+        }
 
-/* ===== HEADINGS ===== */
-.heading{
-  font-size:1.9rem;margin-bottom:6px;font-weight:800;
-  background:linear-gradient(90deg,#fff,#c084fc);
-  background-clip:text;color:transparent;
-}
-.description{
-  font-size:0.88rem;color:var(--muted);margin-bottom:28px;font-weight:300;
-}
+        .menu-toggle {
+            display: none;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid var(--border-glass);
+            color: var(--neon-blue);
+            padding: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
 
-/* ===== REALTIME CLOCK CARD ===== */
-.realtime-card{
-  padding:28px 34px;
-  background:linear-gradient(135deg,#15112c,#0e1526);
-  border:1px solid rgba(139,92,246,0.32);border-radius:20px;
-  box-shadow:0 0 40px rgba(139,92,246,0.08);
-  position:relative;overflow:hidden;
-}
-.rt-label{
-  display:flex;align-items:center;gap:10px;
-  font-size:0.65rem;letter-spacing:3px;color:var(--purple-light);
-  font-family:'Azonix',sans-serif;font-weight:700;
-}
-.dot-live{
-  width:8px;height:8px;border-radius:50%;background:var(--green);
-  box-shadow:0 0 12px var(--green);animation:blink 1.5s infinite;
-}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
-.rt-clock{
-  font-family:'Azonix',sans-serif;
-  font-size:clamp(2rem,5vw,3rem);font-weight:900;letter-spacing:4px;
-  margin-top:12px;
-  background:linear-gradient(90deg,#c084fc,#38bdf8);
-  background-clip:text;color:transparent;
-}
-.rt-date{font-size:0.85rem;color:var(--muted);margin-top:4px}
+        /* =========================================
+           4. MARQUEE RUNNING BANNER
+           ========================================= */
+        .marquee-strip {
+            margin-top: 64px;
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.08), rgba(0, 255, 136, 0.08));
+            border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+            overflow: hidden;
+            padding: 0.55rem 0;
+            white-space: nowrap;
+        }
 
-/* ===== TIMER TOOL (100% RESPONSIVE, ZERO OVERFLOW) ===== */
-.timer-wrap{
-  margin-top:20px;padding:30px 24px;background:var(--panel);
-  border:1px solid var(--border);border-radius:22px;max-width:100%;overflow:hidden;
-}
-.timer-inputs{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;
-}
-.t-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.t-field label{
-  font-size:0.62rem;letter-spacing:1.5px;color:var(--muted);
-  font-family:'Azonix',sans-serif;font-weight:700;text-align:center;
-}
-.t-field input{
-  width:100%;min-width:0;background:var(--panel2);color:white;border:1px solid var(--border);
-  border-radius:12px;padding:12px 6px;font-size:1.1rem;text-align:center;
-  font-family:'Azonix',sans-serif;transition:all 0.25s;
-}
-.t-field input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 18px rgba(139,92,246,0.3)}
+        .marquee-track {
+            display: inline-flex;
+            gap: 2.5rem;
+            animation: marqueeScroll 24s linear infinite;
+        }
 
-.timer-display-box{
-  margin:28px 0 12px;padding:24px 12px;
-  background:rgba(19,19,36,0.7);border:1px solid rgba(139,92,246,0.22);
-  border-radius:18px;text-align:center;width:100%;overflow:hidden;
-}
-.timer-display{
-  font-family:'Azonix',sans-serif;
-  font-size:clamp(1.25rem,5.2vw,2.7rem);
-  font-weight:900;
-  letter-spacing:clamp(1px,0.5vw,4px);
-  background:linear-gradient(90deg,#c084fc,#38bdf8);
-  background-clip:text;color:transparent;
-  white-space:nowrap;
-  display:inline-block;
-  max-width:100%;
-}
-.timer-display.running{animation:timerGlow 1.4s infinite alternate}
-@keyframes timerGlow{
-  0%{filter:drop-shadow(0 0 6px rgba(139,92,246,0.5))}
-  100%{filter:drop-shadow(0 0 18px rgba(56,189,248,0.9))}
-}
-.timer-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-.timer-actions .btn{margin-top:0}
-.timer-note{
-  text-align:center;margin-top:18px;font-size:0.8rem;color:var(--purple-light);
-  letter-spacing:1px;font-family:'Azonix',sans-serif;
-}
+        .marquee-item {
+            font-family: var(--font-tech);
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
 
-/* ===== NUMBER COUNTER TOOL ===== */
-.counter-wrap{
-  margin-top:20px;padding:38px 24px;background:var(--panel);
-  border:1px solid var(--border);border-radius:22px;text-align:center;
-  position:relative;overflow:hidden;
-}
-.counter-display{
-  font-family:'Azonix',sans-serif;
-  font-size:clamp(4rem,14vw,7.5rem);font-weight:900;letter-spacing:6px;
-  background:linear-gradient(135deg,#c084fc,#38bdf8);
-  background-clip:text;color:transparent;line-height:1;
-  transition:transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
-}
-.counter-display.bump{transform:scale(1.14)}
-.counter-actions{
-  display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:32px;
-}
-.counter-btn{
-  width:90px;height:90px;border-radius:50%;
-  background:linear-gradient(135deg,var(--purple),#6366f1);
-  border:0;color:white;cursor:pointer;display:grid;place-items:center;
-  transition:all 0.25s;box-shadow:0 10px 30px rgba(139,92,246,0.45);
-}
-.counter-btn:hover{transform:scale(1.08);box-shadow:0 14px 36px rgba(139,92,246,0.65)}
-.counter-btn:active{transform:scale(0.94)}
-.counter-btn .material-icons-round{font-size:2.5rem}
-.counter-reset{
-  background:var(--panel2);border:1px solid var(--border);
-  box-shadow:none;width:auto;height:auto;padding:14px 26px;
-  border-radius:14px;font-size:0.72rem;font-weight:700;letter-spacing:1px;
-  font-family:'Azonix',sans-serif;
-}
-.counter-reset:hover{border-color:var(--purple);box-shadow:var(--glow)}
-.counter-note{margin-top:22px;font-size:0.8rem;color:var(--muted)}
+        .marquee-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--neon-green);
+        }
 
-/* ===== PRO SHOP FILTER TABS ===== */
-.shop-filters{
-  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;
-}
-.filter-chip{
-  background:var(--panel2);border:1px solid var(--border);color:var(--muted);
-  padding:9px 18px;border-radius:99px;font-size:0.75rem;font-weight:600;
-  cursor:pointer;transition:all 0.25s;letter-spacing:0.5px;
-}
-.filter-chip:hover,.filter-chip.active{
-  background:rgba(139,92,246,0.2);border-color:var(--purple);color:#fff;
-  box-shadow:0 0 18px rgba(139,92,246,0.25);
-}
-.shop-badge{
-  display:inline-block;font-size:0.6rem;font-family:'Azonix',sans-serif;
-  padding:4px 10px;border-radius:6px;background:rgba(56,189,248,0.14);
-  color:var(--blue);margin-bottom:10px;letter-spacing:1px;align-self:flex-start;
-}
-.shop-price{
-  margin-top:14px;margin-bottom:14px;font-family:'Azonix',sans-serif;
-  color:#fff;font-size:0.95rem;font-weight:700;
-}
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
 
-/* ===== ULTRA-REALISTIC SPOTIFY SOUND ENGINE ===== */
-.spotify-app{
-  background:#121212;border:1px solid rgba(255,255,255,0.1);border-radius:22px;
-  overflow:hidden;box-shadow:0 25px 70px rgba(0,0,0,0.75);
-  display:flex;flex-direction:column;margin-top:16px;
-}
-.sp-workspace{
-  display:grid;grid-template-columns:230px 1fr;min-height:440px;
-}
-.sp-left{
-  background:#000000;padding:20px 16px;display:flex;flex-direction:column;gap:18px;
-  border-right:1px solid rgba(255,255,255,0.06);
-}
-.sp-brand{
-  display:flex;align-items:center;gap:10px;font-family:'Azonix',sans-serif;
-  font-size:1rem;color:#fff;padding:0 6px;
-}
-.sp-brand-icon{
-  width:32px;height:32px;border-radius:50%;background:var(--green);color:#000;
-  display:grid;place-items:center;
-}
-.sp-nav{display:flex;flex-direction:column;gap:4px}
-.sp-nav-btn{
-  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;
-  color:#b3b3b3;font-size:0.84rem;font-weight:600;cursor:pointer;transition:0.2s;
-}
-.sp-nav-btn:hover,.sp-nav-btn.active{color:#fff;background:#1a1a1a}
-.sp-playlists{
-  border-top:1px solid rgba(255,255,255,0.08);padding-top:14px;
-  display:flex;flex-direction:column;gap:8px;font-size:0.78rem;color:#b3b3b3;
-}
-.sp-playlists span{cursor:pointer;padding:4px 8px;border-radius:6px;transition:0.2s}
-.sp-playlists span:hover{color:#fff;background:rgba(255,255,255,0.05)}
+        /* =========================================
+           5. LAYOUT & SCROLL REVEAL
+           ========================================= */
+        main {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 1.5rem 4.5rem;
+        }
 
-.sp-center{
-  background:linear-gradient(180deg,#2b1b54 0%,#121212 52%);
-  padding:26px;overflow-y:auto;max-height:460px;
-}
-.sp-hero{
-  display:flex;align-items:flex-end;gap:22px;margin-bottom:26px;flex-wrap:wrap;
-}
-.sp-cover{
-  width:148px;height:148px;border-radius:12px;
-  background:linear-gradient(135deg,#1ed760,#8b5cf6,#38bdf8);
-  display:grid;place-items:center;box-shadow:0 14px 35px rgba(0,0,0,0.6);flex-shrink:0;
-  position:relative;
-}
-.sp-cover .material-icons-round{font-size:4.2rem;color:#fff}
-.sp-hero-meta small{
-  font-size:0.65rem;font-weight:700;letter-spacing:2px;color:#fff;
-  font-family:'Azonix',sans-serif;
-}
-.sp-hero-meta h2{
-  font-size:clamp(1.5rem,3vw,2.3rem);font-weight:900;margin:6px 0 8px;color:#fff;
-}
-.sp-hero-meta p{font-size:0.8rem;color:#d1d1d6}
+        section {
+            padding: 5.5rem 0 2.2rem;
+        }
 
-.sp-action-bar{
-  display:flex;align-items:center;gap:18px;margin-bottom:20px;
-}
-.sp-big-play{
-  width:52px;height:52px;border-radius:50%;background:var(--green);color:#000;
-  border:0;display:grid;place-items:center;cursor:pointer;
-  box-shadow:0 8px 24px rgba(30,215,96,0.4);transition:transform 0.2s,background 0.2s;
-}
-.sp-big-play:hover{transform:scale(1.07);background:#1fdf64}
-.sp-big-play .material-icons-round{font-size:1.9rem}
+        .reveal {
+            opacity: 0;
+            transform: translateY(34px);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
 
-.sp-track-header{
-  display:grid;grid-template-columns:36px 2fr 1.2fr 60px;
-  padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.1);
-  font-size:0.7rem;color:#a7a7a7;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;
-}
-.sp-track-list{display:flex;flex-direction:column;gap:4px}
-.sp-track{
-  display:grid;grid-template-columns:36px 2fr 1.2fr 60px;align-items:center;
-  padding:10px 14px;border-radius:8px;font-size:0.84rem;color:#b3b3b3;
-  cursor:pointer;transition:background 0.2s;
-}
-.sp-track:hover{background:rgba(255,255,255,0.08);color:#fff}
-.sp-track.active{background:rgba(30,215,96,0.12);color:var(--green)}
-.sp-track.active .sp-t-name{color:var(--green)}
-.sp-t-info{display:flex;align-items:center;gap:12px;min-width:0}
-.sp-t-thumb{
-  width:38px;height:38px;border-radius:6px;background:#282828;
-  display:grid;place-items:center;flex-shrink:0;color:#fff;
-}
-.sp-t-name{color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-t-artist{font-size:0.74rem;color:#a7a7a7}
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
 
-/* Equalizer Bars Animation */
-.eq-bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
-.eq-bars span{
-  width:3px;background:var(--green);border-radius:2px;
-  animation:eqBounce 0.8s ease-in-out infinite alternate;
-}
-.eq-bars span:nth-child(2){animation-delay:0.2s;height:10px}
-.eq-bars span:nth-child(3){animation-delay:0.4s;height:6px}
-@keyframes eqBounce{0%{height:4px}100%{height:14px}}
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
 
-/* Bottom Player Bar */
-.sp-player-bar{
-  background:#181818;border-top:1px solid rgba(255,255,255,0.08);
-  padding:14px 22px;display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:16px;
-}
-.sp-now{display:flex;align-items:center;gap:12px;min-width:0}
-.sp-now-art{
-  width:50px;height:50px;border-radius:8px;
-  background:linear-gradient(135deg,var(--purple),var(--green));
-  display:grid;place-items:center;flex-shrink:0;color:#fff;
-}
-.sp-now-text{min-width:0}
-.sp-now-text h4{
-  font-size:0.84rem;color:#fff;font-weight:600;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.sp-now-text p{font-size:0.72rem;color:#b3b3b3}
-.sp-like-btn{background:none;border:0;color:var(--green);cursor:pointer;margin-left:6px}
+        .section-header {
+            margin-bottom: 2.4rem;
+        }
 
-.sp-controls-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
-.sp-buttons{display:flex;align-items:center;gap:18px}
-.sp-icon-btn{
-  background:none;border:0;color:#b3b3b3;cursor:pointer;display:grid;place-items:center;transition:0.2s;
-}
-.sp-icon-btn:hover{color:#fff;transform:scale(1.1)}
-.sp-play-circle{
-  width:36px;height:36px;border-radius:50%;background:#fff;color:#000;
-  border:0;display:grid;place-items:center;cursor:pointer;transition:0.2s;
-}
-.sp-play-circle:hover{transform:scale(1.08);background:var(--green)}
+        .section-tag {
+            font-family: var(--font-tech);
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--neon-blue);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 0.45rem;
+            padding: 0.22rem 0.7rem;
+            background: rgba(0, 240, 255, 0.08);
+            border-left: 3px solid var(--neon-blue);
+        }
 
-.sp-scrubber{
-  display:flex;align-items:center;gap:10px;width:100%;max-width:440px;
-  font-size:0.68rem;color:#a7a7a7;font-variant-numeric:tabular-nums;
-}
-.sp-range{
-  flex:1;height:4px;background:#4d4d4d;border-radius:4px;appearance:none;cursor:pointer;accent-color:var(--green);
-}
-.sp-vol-wrap{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:#b3b3b3}
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.65rem, 3.8vw, 2.5rem);
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
 
-/* ===== SETTINGS ===== */
-.setting-row{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:18px 0;border-bottom:1px solid var(--border);gap:16px;
-}
-.setting-row:last-child{border-bottom:0}
-.setting-row strong{font-size:0.88rem;font-weight:600}
-.setting-row p{font-size:0.75rem;color:var(--muted);margin-top:3px}
-.setting-row input[type="checkbox"]{accent-color:var(--purple);width:20px;height:20px;cursor:pointer}
+        /* =========================================
+           6. HERO LANDING PAGE + IDENTITY CARD
+           ========================================= */
+        .hero {
+            min-height: calc(100vh - 100px);
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 2.5rem;
+            align-items: center;
+            padding-top: 2.2rem;
+        }
 
-/* ===== RESPONSIVE ===== */
-@media(max-width:950px){
-  .sidebar{transform:translateX(-100%)}
-  body.sidebar-open .sidebar{transform:translateX(0)}
-  .main{margin-left:0 !important;padding:20px 18px}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .sp-workspace{grid-template-columns:1fr}
-  .sp-left{display:none}
-  .sp-player-bar{grid-template-columns:1fr auto;gap:12px}
-  .sp-vol-wrap{display:none}
-}
-@media(max-width:600px){
-  .cards{grid-template-columns:1fr}
-  .hero{padding:32px 24px}
-  .timer-wrap{padding:22px 14px}
-  .timer-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .timer-display{font-size:clamp(1.15rem,6vw,1.8rem);letter-spacing:1.5px}
-  .sp-track-header,.sp-track{grid-template-columns:30px 1fr 50px}
-  .sp-track-album{display:none}
-  .sp-player-bar{grid-template-columns:1fr;gap:12px}
-}
-</style>
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 1.15rem;
+            border-radius: 999px;
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            color: var(--neon-green);
+            font-family: var(--font-tech);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 1.35rem;
+            box-shadow: 0 0 22px rgba(0, 255, 136, 0.14);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: pulseDot 1.4s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(1.4); }
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: 1.5px;
+            margin-bottom: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .glitch-text {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green), var(--neon-blue));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerGradient 3.5s linear infinite;
+        }
+
+        @keyframes shimmerGradient {
+            to { background-position: 200% center; }
+        }
+
+        .typing-wrapper {
+            font-family: var(--font-tech);
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--neon-blue);
+            margin-bottom: 1.15rem;
+            min-height: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: var(--neon-green);
+            animation: blinkCursor 0.8s infinite;
+        }
+
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .hero-desc {
+            max-width: 620px;
+            color: var(--text-muted);
+            font-size: 1.03rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(120px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            max-width: 540px;
+        }
+
+        .metric-box {
+            background: rgba(11, 16, 28, 0.72);
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            border-radius: 14px;
+            padding: 0.95rem 1.05rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .metric-box:hover {
+            transform: translateY(-4px);
+            border-color: var(--neon-green);
+        }
+
+        .metric-val {
+            font-family: var(--font-display);
+            font-size: 1.28rem;
+            font-weight: 900;
+            color: var(--neon-green);
+        }
+
+        .metric-lbl {
+            font-family: var(--font-tech);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 0.15rem;
+        }
+
+        /* Identity Showcase Card */
+        .identity-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(0, 240, 255, 0.32);
+            border-radius: 22px;
+            padding: 1.25rem;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(0, 240, 255, 0.12);
+            transition: transform 0.35s ease, border-color 0.35s ease;
+        }
+
+        .identity-card:hover {
+            border-color: var(--neon-green);
+        }
+
+        .identity-photo-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            background: #070b14;
+            cursor: pointer;
+        }
+
+        .identity-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .identity-card:hover .identity-photo-wrap img {
+            transform: scale(1.04);
+        }
+
+        .identity-meta {
+            margin-top: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .identity-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .identity-name {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 1.5px;
+        }
+
+        .identity-tag {
+            font-family: var(--font-tech);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--neon-blue);
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+        }
+
+        .identity-bio {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        /* =========================================
+           7. AUDIO VISUALIZER PANEL
+           ========================================= */
+        .visualizer-panel {
+            background: var(--bg-surface);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            border-radius: 20px;
+            padding: 1.5rem 1.75rem;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 240, 255, 0.1);
+        }
+
+        .visualizer-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .visualizer-title {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .eq-badge {
+            font-family: var(--font-tech);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(0, 255, 136, 0.12);
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            color: var(--neon-green);
+        }
+
+        .eq-badge.muted {
+            background: rgba(148, 163, 184, 0.12);
+            border-color: rgba(148, 163, 184, 0.3);
+            color: var(--text-muted);
+        }
+
+        #visualizerCanvas {
+            width: 100%;
+            height: 130px;
+            display: block;
+            border-radius: 14px;
+            background: rgba(3, 5, 10, 0.85);
+            border: 1px solid rgba(0, 240, 255, 0.16);
+        }
+
+        .visualizer-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 0.95rem;
+            font-family: var(--font-tech);
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        /* =========================================
+           8. BUTTONS & 3D TILT GLASS CARDS
+           ========================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            padding: 0.92rem 1.75rem;
+            border-radius: 10px;
+            font-family: var(--font-tech);
+            font-weight: 700;
+            font-size: 0.96rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+            color: #030509;
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.32);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 36px rgba(0, 255, 136, 0.55);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--neon-blue);
+            background: rgba(0, 240, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .glass-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 1.85rem;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.08), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.65s ease;
+            pointer-events: none;
+        }
+
+        .glass-card:hover::before {
+            left: 150%;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 255, 136, 0.55);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 26px rgba(0, 240, 255, 0.16);
+        }
+
+        /* =========================================
+           9. JASA & PRICELIST SECTION
+           ========================================= */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.65rem;
+        }
+
+        .service-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .service-card.featured {
+            border-color: rgba(0, 255, 136, 0.45);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.08);
+        }
+
+        .service-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .service-badge {
+            display: inline-block;
+            font-family: var(--font-tech);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.25);
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .popular-tag {
+            font-family: var(--font-tech);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #030509;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .service-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            margin-bottom: 0.65rem;
+            color: #fff;
+        }
+
+        .price-box {
+            margin: 1.1rem 0;
+            padding: 1rem;
+            background: rgba(0, 240, 255, 0.05);
+            border: 1px solid rgba(0, 240, 255, 0.18);
+            border-radius: 12px;
+        }
+
+        .price-tier {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+            gap: 0.75rem;
+        }
+
+        .price-tier:last-child {
+            border-bottom: none;
+        }
+
+        .tier-name {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .tier-sub {
+            display: block;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .tier-cost {
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--neon-green);
+            white-space: nowrap;
+        }
+
+        .service-list {
+            list-style: none;
+            margin: 1rem 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .service-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .service-list li svg {
+            color: var(--neon-blue);
+            flex-shrink: 0;
+        }
+
+        /* Payment Strip */
+        .payment-strip {
+            margin-top: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+            padding: 1.35rem 1.8rem;
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.08), rgba(0, 255, 136, 0.08));
+            border: 1px solid var(--border-glass);
+            border-radius: 14px;
+        }
+
+        .payment-title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .payment-methods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .pay-chip {
+            font-family: var(--font-tech);
+            font-weight: 700;
+            font-size: 0.88rem;
+            letter-spacing: 1px;
+            padding: 0.45rem 1.05rem;
+            border-radius: 8px;
+            background: rgba(3, 5, 9, 0.88);
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            color: var(--neon-green);
+            text-transform: uppercase;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .pay-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 14px rgba(0, 255, 136, 0.35);
+        }
+
+        /* =========================================
+           10. JEDAG JEDUG VIDEO SHOWCASE
+           ========================================= */
+        .video-showcase-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .video-frame {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(0, 240, 255, 0.35);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.2);
+            background: #020306;
+            aspect-ratio: 16 / 9;
+        }
+
+        .video-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .beat-visualizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+            height: 28px;
+            margin: 1.2rem 0;
+        }
+
+        .beat-bar {
+            width: 5px;
+            background: linear-gradient(to top, var(--neon-blue), var(--neon-green));
+            border-radius: 3px;
+            animation: eqBounce 0.65s infinite alternate ease-in-out;
+        }
+
+        .beat-bar:nth-child(1) { height: 40%; animation-delay: 0.1s; }
+        .beat-bar:nth-child(2) { height: 90%; animation-delay: 0.3s; }
+        .beat-bar:nth-child(3) { height: 60%; animation-delay: 0.5s; }
+        .beat-bar:nth-child(4) { height: 100%; animation-delay: 0.2s; }
+        .beat-bar:nth-child(5) { height: 50%; animation-delay: 0.4s; }
+        .beat-bar:nth-child(6) { height: 85%; animation-delay: 0.15s; }
+        .beat-bar:nth-child(7) { height: 45%; animation-delay: 0.35s; }
+
+        @keyframes eqBounce {
+            0% { transform: scaleY(0.3); }
+            100% { transform: scaleY(1); }
+        }
+
+        /* =========================================
+           11. APPAREL / KAOS & HOODIE GALLERY
+           ========================================= */
+        .design-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .design-card {
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .design-img-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            overflow: hidden;
+            background: #080c14;
+        }
+
+        .design-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .design-card:hover .design-img-wrap img {
+            transform: scale(1.08);
+        }
+
+        .design-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(3, 5, 9, 0.94) 0%, transparent 55%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1.25rem;
+        }
+
+        .design-num {
+            font-family: var(--font-tech);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--neon-green);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .design-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: #fff;
+            margin-top: 0.2rem;
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 8, 0.92);
+            backdrop-filter: blur(12px);
+            z-index: 9000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 540px;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--neon-blue);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.3);
+            animation: zoomInModal 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes zoomInModal {
+            from { transform: scale(0.88); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .lightbox-content img {
+            width: 100%;
+            display: block;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(3, 5, 9, 0.88);
+            border: 1px solid var(--neon-green);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+
+        /* =========================================
+           12. CONTACT FORMAT ONLY (NO NUMBER SHOWN)
+           ========================================= */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .contact-note-card {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), rgba(0, 255, 136, 0.08));
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.3rem;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-family: var(--font-tech);
+            font-size: 0.82rem;
+            color: var(--neon-blue);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 0.35rem;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            background: rgba(3, 5, 9, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 14px rgba(0, 255, 136, 0.22);
+        }
+
+        .inline-feedback {
+            font-family: var(--font-tech);
+            font-size: 0.88rem;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .inline-feedback.error {
+            display: flex;
+            background: rgba(255, 59, 92, 0.12);
+            border: 1px solid rgba(255, 59, 92, 0.45);
+            color: #ff758f;
+        }
+
+        .inline-feedback.success {
+            display: flex;
+            background: rgba(0, 255, 136, 0.12);
+            border: 1px solid rgba(0, 255, 136, 0.45);
+            color: var(--neon-green);
+        }
+
+        /* =========================================
+           13. BOTTOM-RIGHT PLAY / OFF MUSIC BUTTON
+           ========================================= */
+        .music-toggle-btn {
+            position: fixed;
+            bottom: 1.4rem;
+            right: 1.4rem;
+            z-index: 950;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.82rem 1.25rem;
+            border-radius: 999px;
+            background: rgba(8, 12, 22, 0.92);
+            border: 1px solid var(--neon-blue);
+            color: #fff;
+            font-family: var(--font-tech);
+            font-weight: 700;
+            font-size: 0.86rem;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 240, 255, 0.25);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .music-toggle-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--neon-green);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 255, 136, 0.38);
+        }
+
+        .music-toggle-btn.playing {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .music-pulse {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .music-toggle-btn.playing .music-pulse {
+            background: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: pulseDot 1.2s infinite;
+        }
+
+        footer {
+            margin-top: 3rem;
+            padding: 2.2rem 1.5rem 5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        footer span {
+            color: var(--neon-blue);
+            font-family: var(--font-display);
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding-top: 1.5rem;
+            }
+
+            .identity-card {
+                max-width: 420px;
+                margin: 0 auto;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .nav-links {
+                position: fixed;
+                top: 64px;
+                left: 0;
+                width: 100%;
+                background: rgba(3, 5, 9, 0.97);
+                backdrop-filter: blur(18px);
+                flex-direction: column;
+                padding: 1.5rem;
+                gap: 1.2rem;
+                border-bottom: 1px solid var(--border-glass);
+                transform: translateY(-160%);
+                transition: transform 0.3s ease;
+            }
+
+            .nav-links.open {
+                transform: translateY(0);
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .video-showcase-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-metrics {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
 </head>
-
 <body>
 
-<!-- AMBIENT BACKGROUND -->
-<div class="ambient-bg">
-  <div class="ambient-orb-1"></div>
-  <div class="ambient-orb-2"></div>
-</div>
+    <!-- BACKGROUND AUDIO ELEMENT (tanpa crossOrigin agar tidak memicu blokir CORS pada Web Audio) -->
+    <audio id="bgMusic" src="https://cool-azure-aplewcgw.edgeone.dev" loop autoplay preload="auto"></audio>
 
-<!-- GOD-TIER LOADER WITH "S" INSIDE CORE CIRCLE -->
-<div id="loader">
-  <div class="loader-grid"></div>
-  <div class="loader-ring-container">
-    <div class="loader-orbit-1"></div>
-    <div class="loader-orbit-2"></div>
-    <div class="loader-orbit-3"></div>
-    <div class="loader-core"><span>S</span></div>
-  </div>
-  <div class="loader-logo">ZEND'XUS</div>
-  <div class="loader-sub">INITIALIZING QUANTUM ENGINE</div>
-  <div class="loader-bar-wrap"><div class="loader-progress" id="progress"></div></div>
-  <div class="loader-percent" id="percent">0%</div>
-</div>
-
-<!-- ANIMATED TOAST NOTIFICATIONS -->
-<div id="toastContainer"></div>
-
-<!-- SIDEBAR OVERLAY (MOBILE) -->
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
-
-<!-- SIDEBAR -->
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-header">
-    <div class="logo">ZEND<span>'XUS</span></div>
-    <button class="close-sidebar-btn" onclick="closeSidebar()" title="Tutup Sidebar">
-      <span class="material-icons-round">close</span>
-    </button>
-  </div>
-
-  <div class="nav-title">MAIN MENU</div>
-  <div class="nav-item active" data-page="dashboard">
-    <span class="material-icons-round">dashboard</span> Dashboard
-  </div>
-  <div class="nav-item" data-page="tools">
-    <span class="material-icons-round">build</span> Tools Center
-  </div>
-  <div class="nav-item" data-page="shop">
-    <span class="material-icons-round">storefront</span> Creator Shop
-  </div>
-  <div class="nav-item" data-page="sound">
-    <span class="material-icons-round">graphic_eq</span> Sound (Zendify)
-  </div>
-  <div class="nav-item" data-page="cs">
-    <span class="material-icons-round">support_agent</span> Dual CS Support
-  </div>
-
-  <div class="nav-title">SYSTEM</div>
-  <div class="nav-item" data-page="setting">
-    <span class="material-icons-round">settings</span> Settings
-  </div>
-
-  <div class="sidebar-bottom">
-    <strong>ZEND'XUS QUANTUM</strong>
-    <p>v3.0.0 · Ultra Stable</p>
-  </div>
-</aside>
-
-<!-- MAIN CONTENT -->
-<main class="main">
-
-  <header class="topbar">
-    <div class="topbar-left">
-      <button class="menu-btn" id="menuBtn" onclick="toggleSidebar()" title="Buka / Tutup Menu">
-        <span class="material-icons-round">menu</span>
-      </button>
-      <div class="topbar-status">
-        <span class="dot-live"></span> SYSTEM ONLINE
-      </div>
-    </div>
-    <div style="font-family:'Azonix',sans-serif;font-size:0.7rem;color:var(--purple-light);letter-spacing:1.5px;">
-      ZEND'XUS · 2026
-    </div>
-  </header>
-
-  <!-- DASHBOARD -->
-  <section class="page active" id="dashboard">
-    <div class="hero">
-      <small>WELCOME TO ZEND'XUS</small>
-      <h1>Explore The <span>Future.</span></h1>
-      <p>
-        <strong>ZEND'XUS</strong> adalah platform ekosistem kreatif &amp; teknologi kolaborasi
-        <strong>Ryzen</strong> &amp; <strong>Shiddix Nexus Studio</strong> — dirancang khusus untuk
-        fotografer, videografer, editor, dan programmer profesional.
-      </p>
-      <button class="btn" onclick="navigate('tools')">
-        <span>EXPLORE TOOLS</span>
-        <span class="material-icons-round">arrow_forward</span>
-      </button>
-    </div>
-
-    <div class="realtime-card">
-      <div class="rt-label"><span class="dot-live"></span> REAL-TIME SYNC</div>
-      <div class="rt-clock" id="rtClock">00:00:00</div>
-      <div class="rt-date" id="rtDate">—</div>
-    </div>
-
-    <h2 style="font-size:1.05rem;margin:28px 0 16px;font-family:'Azonix',sans-serif;letter-spacing:1px;">Quick Access</h2>
-    <div class="cards">
-      <div class="card tool-card" onclick="navigate('tools')">
-        <div class="card-icon"><span class="material-icons-round">build</span></div>
-        <h3>Tools Center</h3>
-        <p>Timer presisi anti-offside, number counter, password generator, dan text analyzer.</p>
-      </div>
-      <div class="card tool-card" onclick="navigate('shop')">
-        <div class="card-icon"><span class="material-icons-round">storefront</span></div>
-        <h3>Creator Shop</h3>
-        <p>Gear, preset, LUTs, template editing, dan source code dengan harga masuk akal.</p>
-      </div>
-      <div class="card tool-card" onclick="navigate('sound')">
-        <div class="card-icon"><span class="material-icons-round">graphic_eq</span></div>
-        <h3>Zendify Sound</h3>
-        <p>Pemutar musik interaktif bergaya Spotify dengan suara synth audio asli.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- TOOLS CENTER -->
-  <section class="page" id="tools">
-    <h1 class="heading">Tools Center</h1>
-    <p class="description">Pilih utilitas digital yang siap membantu produktivitasmu.</p>
-
-    <div class="cards">
-      <div class="card tool-card" onclick="navigate('timer')">
-        <div class="card-icon"><span class="material-icons-round">timer</span></div>
-        <h3>Precision Timer</h3>
-        <p>Countdown timer akurat dengan penyimpanan latar belakang &amp; tampilan presisi.</p>
-        <button class="btn">OPEN TIMER</button>
-      </div>
-
-      <div class="card tool-card" onclick="navigate('numberCounter')">
-        <div class="card-icon"><span class="material-icons-round">plus_one</span></div>
-        <h3>Number Counter</h3>
-        <p>Penghitung angka cepat dengan penyimpanan otomatis &amp; reset instan.</p>
-        <button class="btn">OPEN COUNTER</button>
-      </div>
-
-      <div class="card tool-card" onclick="generatePassword()">
-        <div class="card-icon"><span class="material-icons-round">lock</span></div>
-        <h3>Password Generator</h3>
-        <p>Buat kombinasi password acak 16-karakter super kuat dalam sekali klik.</p>
-        <button class="btn">GENERATE</button>
-        <p id="passwordResult" style="margin-top:12px;font-family:'Azonix',sans-serif;font-size:0.75rem;color:var(--blue);word-break:break-all;"></p>
-      </div>
-
-      <div class="card tool-card" onclick="toggleTextCounter()">
-        <div class="card-icon"><span class="material-icons-round">description</span></div>
-        <h3>Text Counter</h3>
-        <p>Hitung jumlah karakter, kata, dan baris teks secara real-time.</p>
-        <button class="btn">OPEN ANALYZER</button>
-      </div>
-    </div>
-
-    <div class="box" id="counterBox" style="display:none;">
-      <h3><span class="material-icons-round">text_fields</span> Text Analyzer</h3>
-      <textarea id="counterInput" placeholder="Ketik atau tempel teks di sini..." style="width:100%;height:125px;background:var(--panel2);color:white;border:1px solid var(--border);border-radius:14px;padding:14px;resize:vertical;font-size:0.9rem;"></textarea>
-      <p id="counterResult" style="margin-top:12px;color:var(--purple-light);font-family:'Azonix',sans-serif;font-size:0.8rem;">0 karakter · 0 kata</p>
-    </div>
-  </section>
-
-  <!-- PRECISION TIMER PAGE -->
-  <section class="page" id="timer">
-    <button class="btn back-btn" onclick="navigate('tools')">
-      <span class="material-icons-round">arrow_back</span> BACK TO TOOLS
-    </button>
-
-    <h1 class="heading" style="margin-top:18px;">Precision Timer</h1>
-    <p class="description">Atur durasi waktu mundur. Tetap berjalan walau pindah halaman.</p>
-
-    <div class="timer-wrap">
-      <div class="timer-inputs">
-        <div class="t-field">
-          <label>HARI</label>
-          <input type="number" id="tDays" min="0" max="99" value="0">
+    <!-- LOADING SCREEN -->
+    <div id="preloader">
+        <div class="loader-orbit">
+            <div class="loader-circle"></div>
+            <div class="loader-brand">RY<span>ZEN</span></div>
         </div>
-        <div class="t-field">
-          <label>JAM</label>
-          <input type="number" id="tHours" min="0" max="23" value="0">
-        </div>
-        <div class="t-field">
-          <label>MENIT</label>
-          <input type="number" id="tMinutes" min="0" max="59" value="0">
-        </div>
-        <div class="t-field">
-          <label>DETIK</label>
-          <input type="number" id="tSeconds" min="0" max="59" value="30">
-        </div>
-      </div>
-
-      <div class="timer-display-box">
-        <div class="timer-display" id="timerDisplay">00 : 00 : 00 : 30</div>
-      </div>
-
-      <div class="timer-actions">
-        <button class="btn" onclick="startTimer()">
-          <span class="material-icons-round">play_arrow</span> START
-        </button>
-        <button class="btn back-btn" onclick="stopTimer()">
-          <span class="material-icons-round">stop</span> STOP / RESET
-        </button>
-      </div>
-
-      <p class="timer-note" id="timerNote">Siap memulai timer.</p>
-    </div>
-  </section>
-
-  <!-- NUMBER COUNTER PAGE -->
-  <section class="page" id="numberCounter">
-    <button class="btn back-btn" onclick="navigate('tools')">
-      <span class="material-icons-round">arrow_back</span> BACK TO TOOLS
-    </button>
-
-    <h1 class="heading" style="margin-top:18px;">Number Counter</h1>
-    <p class="description">Tekan tombol tambah untuk menghitung. Angka tersimpan otomatis.</p>
-
-    <div class="counter-wrap">
-      <div class="counter-display" id="counterValue">0</div>
-
-      <div class="counter-actions">
-        <button class="counter-btn" id="counterAddBtn" aria-label="Tambah">
-          <span class="material-icons-round">add</span>
-        </button>
-        <button class="counter-btn counter-reset" onclick="resetCounter()">
-          <span class="material-icons-round">restart_alt</span> RESET
-        </button>
-      </div>
-
-      <p class="counter-note">Tersimpan otomatis di perangkatmu.</p>
-    </div>
-  </section>
-
-  <!-- CREATOR SHOP (FOTOGRAFER, VIDEOGRAFER, EDITOR, PROGRAMMER) -->
-  <section class="page" id="shop">
-    <h1 class="heading">ZEND'XUS Creator Store</h1>
-    <p class="description">Aset digital, preset, gear, dan source code pilihan untuk kreator &amp; developer dengan harga bersahabat.</p>
-
-    <div class="shop-filters">
-      <button class="filter-chip active" onclick="filterShop('all', this)">Semua Produk</button>
-      <button class="filter-chip" onclick="filterShop('photo', this)">Fotografer</button>
-      <button class="filter-chip" onclick="filterShop('video', this)">Videografer</button>
-      <button class="filter-chip" onclick="filterShop('editor', this)">Editor</button>
-      <button class="filter-chip" onclick="filterShop('dev', this)">Programmer</button>
+        <div class="loader-label">Loading Portfolio...</div>
     </div>
 
-    <div class="cards" id="shopGrid">
-      <!-- Fotografer 1 -->
-      <div class="card shop-item" data-cat="photo">
-        <span class="shop-badge">FOTOGRAFER</span>
-        <div class="card-icon"><span class="material-icons-round">photo_camera</span></div>
-        <h3>50+ Cinematic Lightroom Presets</h3>
-        <p>Paket preset warna moody, street, wedding, dan portrait (Desktop .XMP &amp; Mobile .DNG).</p>
-        <div class="shop-price">Rp 75.000</div>
-        <button class="btn" onclick="orderProduct('50+ Cinematic Lightroom Presets', 'Rp 75.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
+    <!-- TOP SCROLL BAR -->
+    <div class="scroll-progress" id="scrollProgress"></div>
 
-      <!-- Fotografer 2 -->
-      <div class="card shop-item" data-cat="photo">
-        <span class="shop-badge">FOTOGRAFER</span>
-        <div class="card-icon"><span class="material-icons-round">lens_blur</span></div>
-        <h3>ND Filter Variable 67mm/77mm</h3>
-        <p>Filter lensa multi-coated anti-flare untuk foto long exposure &amp; bukaan lebar siang hari.</p>
-        <div class="shop-price">Rp 320.000</div>
-        <button class="btn" onclick="orderProduct('ND Filter Variable 67mm/77mm', 'Rp 320.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
+    <!-- BACKGROUND EFFECTS -->
+    <canvas id="particleCanvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
 
-      <!-- Videografer 1 -->
-      <div class="card shop-item" data-cat="video">
-        <span class="shop-badge">VIDEOGRAFER</span>
-        <div class="card-icon"><span class="material-icons-round">videocam</span></div>
-        <h3>Pro Cinema LUTs Pack (S-Log / C-Log)</h3>
-        <p>35 LUTs grading film Hollywood untuk Sony S-Log3, Canon C-Log, dan Rec.709.</p>
-        <div class="shop-price">Rp 95.000</div>
-        <button class="btn" onclick="orderProduct('Pro Cinema LUTs Pack', 'Rp 95.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
-
-      <!-- Videografer 2 -->
-      <div class="card shop-item" data-cat="video">
-        <span class="shop-badge">VIDEOGRAFER</span>
-        <div class="card-icon"><span class="material-icons-round">mic_external_on</span></div>
-        <h3>Wireless Clip-On Mic Dual Channel</h3>
-        <p>Mikrofon wireless noise-cancellation jangkauan 100m untuk kamera, HP, dan laptop.</p>
-        <div class="shop-price">Rp 650.000</div>
-        <button class="btn" onclick="orderProduct('Wireless Clip-On Mic Dual', 'Rp 650.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
-
-      <!-- Editor 1 -->
-      <div class="card shop-item" data-cat="editor">
-        <span class="shop-badge">EDITOR</span>
-        <div class="card-icon"><span class="material-icons-round">movie_filter</span></div>
-        <h3>1000+ SFX &amp; Transition Bundle</h3>
-        <p>Whoosh, riser, bass drop, glitch, dan seamless transition untuk Premiere, AE, &amp; CapCut.</p>
-        <div class="shop-price">Rp 85.000</div>
-        <button class="btn" onclick="orderProduct('1000+ SFX & Transition Bundle', 'Rp 85.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
-
-      <!-- Editor 2 -->
-      <div class="card shop-item" data-cat="editor">
-        <span class="shop-badge">EDITOR</span>
-        <div class="card-icon"><span class="material-icons-round">animation</span></div>
-        <h3>Motion Graphics &amp; Title Pack</h3>
-        <p>Template lower third, kinetic typography, dan HUD futuristik siap drag-and-drop.</p>
-        <div class="shop-price">Rp 110.000</div>
-        <button class="btn" onclick="orderProduct('Motion Graphics & Title Pack', 'Rp 110.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
-
-      <!-- Programmer 1 -->
-      <div class="card shop-item" data-cat="dev">
-        <span class="shop-badge">PROGRAMMER</span>
-        <div class="card-icon"><span class="material-icons-round">terminal</span></div>
-        <h3>Full-Stack SaaS Starter Kit</h3>
-        <p>Source code siap pakai lengkap dengan Auth, Dashboard, Payment Gateway, &amp; REST API.</p>
-        <div class="shop-price">Rp 250.000</div>
-        <button class="btn" onclick="orderProduct('Full-Stack SaaS Starter Kit', 'Rp 250.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
-
-      <!-- Programmer 2 -->
-      <div class="card shop-item" data-cat="dev">
-        <span class="shop-badge">PROGRAMMER</span>
-        <div class="card-icon"><span class="material-icons-round">keyboard</span></div>
-        <h3>Mechanical Switch &amp; Keycap Mod Kit</h3>
-        <p>70x Tactile/Linear Lubed Switches + PBT Double-Shot Keycaps untuk pengalaman coding nyaman.</p>
-        <div class="shop-price">Rp 280.000</div>
-        <button class="btn" onclick="orderProduct('Mechanical Switch & Keycap Kit', 'Rp 280.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
-
-      <!-- Programmer 3 -->
-      <div class="card shop-item" data-cat="dev">
-        <span class="shop-badge">PROGRAMMER</span>
-        <div class="card-icon"><span class="material-icons-round">smart_toy</span></div>
-        <h3>Automation &amp; Bot Script Pack</h3>
-        <p>Kumpulan script Python &amp; Node.js untuk web scraping, auto-deploy, dan WhatsApp Bot.</p>
-        <div class="shop-price">Rp 150.000</div>
-        <button class="btn" onclick="orderProduct('Automation & Bot Script Pack', 'Rp 150.000')">
-          <span class="material-icons-round">shopping_bag</span> ORDER VIA CS
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- SPOTIFY-LIKE SOUND PAGE (ZENDIFY) -->
-  <section class="page" id="sound">
-    <h1 class="heading">Zendify Sound</h1>
-    <p class="description">Streaming audio ambient &amp; synthwave interaktif langsung dari browser tanpa lag.</p>
-
-    <div class="spotify-app">
-      <div class="sp-workspace">
-        <!-- Left Sidebar -->
-        <div class="sp-left">
-          <div class="sp-brand">
-            <div class="sp-brand-icon"><span class="material-icons-round" style="font-size:1.2rem">graphic_eq</span></div>
-            ZENDIFY
-          </div>
-          <div class="sp-nav">
-            <div class="sp-nav-btn active" onclick="showToast('Zendify', 'Menampilkan Beranda Musik', 'info')">
-              <span class="material-icons-round">home</span> Home
-            </div>
-            <div class="sp-nav-btn" onclick="showToast('Zendify', 'Semua trek tersedia di daftar putar', 'info')">
-              <span class="material-icons-round">search</span> Search
-            </div>
-            <div class="sp-nav-btn" onclick="showToast('Zendify', 'Koleksi Liked Songs aktif', 'info')">
-              <span class="material-icons-round">library_music</span> Your Library
-            </div>
-          </div>
-          <div class="sp-playlists">
-            <strong style="font-size:0.65rem;letter-spacing:1.5px;color:#727272;padding:0 8px">PLAYLISTS</strong>
-            <span onclick="selectTrack(0)">Cyberpunk Coding 2026</span>
-            <span onclick="selectTrack(1)">Midnight Editing Flow</span>
-            <span onclick="selectTrack(2)">Deep Focus Quantum</span>
-            <span onclick="selectTrack(3)">Neon Rain Synth</span>
-          </div>
-        </div>
-
-        <!-- Center Content -->
-        <div class="sp-center">
-          <div class="sp-hero">
-            <div class="sp-cover">
-              <span class="material-icons-round">album</span>
-            </div>
-            <div class="sp-hero-meta">
-              <small>PUBLIC PLAYLIST</small>
-              <h2>ZEND'XUS Focus Beats</h2>
-              <p>Dibuat oleh Ryzen &amp; Shiddix Nexus · 5 lagu synth ambient, WebAudio Real-Time</p>
-            </div>
-          </div>
-
-          <div class="sp-action-bar">
-            <button class="sp-big-play" onclick="toggleAudioPlay()" title="Play / Pause">
-              <span class="material-icons-round" id="spBigPlayIcon">play_arrow</span>
+    <!-- HEADER NAVIGATION -->
+    <header id="navbar">
+        <div class="nav-container">
+            <a href="#home" class="brand-logo">RY<span>ZEN</span></a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
             </button>
-            <button class="sp-icon-btn" onclick="showToast('Liked', 'Playlist disimpan ke Library!', 'success')">
-              <span class="material-icons-round" style="font-size:1.8rem;color:var(--green)">favorite</span>
-            </button>
-          </div>
-
-          <div class="sp-track-header">
-            <span>#</span>
-            <span>TITLE</span>
-            <span class="sp-track-album">ALBUM</span>
-            <span style="text-align:right">TIME</span>
-          </div>
-
-          <div class="sp-track-list" id="spTrackList"></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" class="active-link">Home</a></li>
+                <li><a href="#visualizer">Visualizer</a></li>
+                <li><a href="#services">Jasa & Harga</a></li>
+                <li><a href="#video">Jedag Jedug</a></li>
+                <li><a href="#designs">Design Kaos & Hoodie</a></li>
+                <li><a href="#contact">Format Order</a></li>
+            </ul>
         </div>
-      </div>
+    </header>
 
-      <!-- Bottom Spotify Player Bar -->
-      <div class="sp-player-bar">
-        <div class="sp-now">
-          <div class="sp-now-art">
-            <span class="material-icons-round">music_note</span>
-          </div>
-          <div class="sp-now-text">
-            <h4 id="spNowTitle">Neon Horizon</h4>
-            <p id="spNowArtist">Ryzen Synth</p>
-          </div>
-          <button class="sp-like-btn" onclick="showToast('Favorite', 'Ditambahkan ke Lagu yang Disukai', 'success')">
-            <span class="material-icons-round" style="font-size:1.2rem">favorite</span>
-          </button>
+    <!-- RUNNING MARQUEE BANNER -->
+    <div class="marquee-strip" aria-hidden="true">
+        <div class="marquee-track">
+            <span class="marquee-item"><span class="marquee-dot"></span> Website + Design (.biz.id / .my.id / .web.id) Rp21.000</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Website Saja Rp15.000 | Netlify & Vercel Rp10.000</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Jasa Pembuatan Aplikasi Rp15.000</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Jasa Design Kaos, Logo & Grafis Mulai Rp1.500</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Pembayaran: Cash, Dana, Gopay, QRIS</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Website + Design (.biz.id / .my.id / .web.id) Rp21.000</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Website Saja Rp15.000 | Netlify & Vercel Rp10.000</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Jasa Pembuatan Aplikasi Rp15.000</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Jasa Design Kaos, Logo & Grafis Mulai Rp1.500</span>
+            <span class="marquee-item"><span class="marquee-dot"></span> Pembayaran: Cash, Dana, Gopay, QRIS</span>
         </div>
-
-        <div class="sp-controls-wrap">
-          <div class="sp-buttons">
-            <button class="sp-icon-btn" onclick="prevTrack()" title="Previous">
-              <span class="material-icons-round">skip_previous</span>
-            </button>
-            <button class="sp-play-circle" onclick="toggleAudioPlay()" title="Play / Pause">
-              <span class="material-icons-round" id="spPlayIcon">play_arrow</span>
-            </button>
-            <button class="sp-icon-btn" onclick="nextTrack()" title="Next">
-              <span class="material-icons-round">skip_next</span>
-            </button>
-          </div>
-          <div class="sp-scrubber">
-            <span id="spCurrentTime">0:00</span>
-            <input type="range" class="sp-range" id="spSeekBar" value="0" min="0" max="100">
-            <span id="spTotalTime">2:45</span>
-          </div>
-        </div>
-
-        <div class="sp-vol-wrap">
-          <span class="material-icons-round" style="font-size:1.2rem">volume_up</span>
-          <input type="range" class="sp-range" id="spVolume" value="70" min="0" max="100" style="width:95px">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DUAL CUSTOMER SUPPORT (2 WHATSAPP) -->
-  <section class="page" id="cs">
-    <h1 class="heading">Customer Support</h1>
-    <p class="description">Kami menyediakan 2 jalur admin WhatsApp resmi agar respon jauh lebih cepat.</p>
-
-    <div class="cards">
-      <div class="card">
-        <div class="card-icon" style="color:var(--green);background:rgba(30,215,96,0.15)">
-          <span class="material-icons-round">support_agent</span>
-        </div>
-        <h3>CS Admin 1 · Ryzen</h3>
-        <p>Khusus bantuan teknis, konsultasi tools, bug report, dan pemesanan jasa programming/editing.</p>
-        <button class="btn" style="background:linear-gradient(135deg,#1ed760,#15803d)" onclick="openWA('6281234567890', 'Admin 1 (Ryzen)')">
-          <span class="material-icons-round">chat</span> WHATSAPP CS 1
-        </button>
-      </div>
-
-      <div class="card">
-        <div class="card-icon" style="color:var(--blue);background:rgba(56,189,248,0.15)">
-          <span class="material-icons-round">headset_mic</span>
-        </div>
-        <h3>CS Admin 2 · Shiddix</h3>
-        <p>Khusus pemesanan produk Creator Store (Preset, LUTs, Gear), konfirmasi pembayaran, &amp; garansi.</p>
-        <button class="btn" style="background:linear-gradient(135deg,#38bdf8,#0369a1)" onclick="openWA('6289876543210', 'Admin 2 (Shiddix)')">
-          <span class="material-icons-round">chat</span> WHATSAPP CS 2
-        </button>
-      </div>
     </div>
 
-    <div class="box">
-      <h3><span class="material-icons-round">help</span> Frequently Asked Questions</h3>
-      <p><strong>Q:</strong> Bagaimana cara order produk di Creator Store?</p>
-      <p><strong>A:</strong> Klik tombol "Order Via CS" pada produk yang diinginkan atau hubungi CS Admin 2.</p>
-      <br>
-      <p><strong>Q:</strong> Apakah timer tetap berjalan saat pindah halaman?</p>
-      <p><strong>A:</strong> Ya, timer berjalan secara real-time di latar belakang.</p>
-    </div>
-  </section>
-
-  <!-- SETTINGS -->
-  <section class="page" id="setting">
-    <h1 class="heading">Settings</h1>
-    <p class="description">Atur preferensi tampilan website ZEND'XUS.</p>
-
-    <div class="box">
-      <h3><span class="material-icons-round">settings</span> General Settings</h3>
-
-      <div class="setting-row">
-        <div>
-          <strong>Website Name</strong>
-          <p>Identitas platform aktif</p>
-        </div>
-        <span style="color:var(--purple-light);font-size:0.8rem;font-family:'Azonix',sans-serif;">ZEND'XUS</span>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <strong>Smooth Animations</strong>
-          <p>Aktifkan transisi antar halaman &amp; efek visual</p>
-        </div>
-        <input type="checkbox" id="animations" checked>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <strong>Sidebar Navigation</strong>
-          <p>Buka atau tutup sidebar samping</p>
-        </div>
-        <button class="btn" style="margin:0;padding:8px 16px;font-size:0.68rem;" onclick="toggleSidebar()">TOGGLE SIDEBAR</button>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <strong>System Build</strong>
-          <p>Versi rilis stabil</p>
-        </div>
-        <span style="font-size:0.8rem;color:var(--purple-light);font-family:'Azonix',sans-serif;">v3.0.0</span>
-      </div>
-    </div>
-  </section>
-
-  <footer style="text-align:center;color:#55546b;font-size:0.65rem;margin-top:48px;padding-bottom:20px;letter-spacing:2px;font-family:'Azonix',sans-serif;">
-    © 2026 ZEND'XUS. ALL RIGHTS RESERVED.
-  </footer>
-
-</main>
-
-<script>
-(function(){
-  /* ===== LOADER ===== */
-  const loader = document.getElementById('loader');
-  const progress = document.getElementById('progress');
-  const percent = document.getElementById('percent');
-  let loadVal = 0;
-  const loadTimer = setInterval(() => {
-    loadVal += Math.floor(Math.random()*6)+4;
-    if(loadVal >= 100){
-      loadVal = 100;
-      clearInterval(loadTimer);
-      setTimeout(() => {
-        loader.style.opacity = '0';
-        loader.style.visibility = 'hidden';
-      }, 350);
-    }
-    progress.style.width = loadVal + '%';
-    percent.textContent = loadVal + '%';
-  }, 40);
-
-  /* ===== ANIMATED TOAST SYSTEM (NO BROWSER POP-UPS) ===== */
-  window.showToast = function(title, desc, type='info'){
-    const container = document.getElementById('toastContainer');
-    if(!container) return;
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    let icon = 'notifications_active';
-    if(type === 'success') icon = 'check_circle';
-    if(type === 'error') icon = 'error_outline';
-
-    toast.innerHTML = `
-      <div class="toast-icon"><span class="material-icons-round">${icon}</span></div>
-      <div class="toast-content">
-        <div class="toast-title">${title}</div>
-        <div class="toast-desc">${desc}</div>
-      </div>
-    `;
-    container.appendChild(toast);
-    requestAnimationFrame(() => toast.classList.add('show'));
-    setTimeout(() => {
-      toast.classList.remove('show');
-      toast.classList.add('hide');
-      setTimeout(() => toast.remove(), 400);
-    }, 3400);
-  };
-
-  /* ===== SIDEBAR OPEN / CLOSE (DESKTOP & MOBILE) ===== */
-  const overlay = document.getElementById('sidebarOverlay');
-  window.toggleSidebar = function(){
-    if(window.innerWidth <= 950){
-      const isOpen = document.body.classList.toggle('sidebar-open');
-      overlay.classList.toggle('show', isOpen);
-    } else {
-      document.body.classList.toggle('sidebar-collapsed');
-    }
-  };
-
-  window.closeSidebar = function(){
-    if(window.innerWidth <= 950){
-      document.body.classList.remove('sidebar-open');
-      overlay.classList.remove('show');
-    } else {
-      document.body.classList.add('sidebar-collapsed');
-    }
-  };
-
-  /* ===== NAVIGATION ===== */
-  const navItems = document.querySelectorAll('.nav-item');
-  window.navigate = function(pageId){
-    const target = document.getElementById(pageId);
-    if(!target) return;
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    target.classList.add('active');
-    navItems.forEach(i => i.classList.toggle('active', i.dataset.page === pageId));
-    if(window.innerWidth <= 950){
-      closeSidebar();
-    }
-    window.scrollTo({top:0, behavior:'smooth'});
-  };
-
-  navItems.forEach(item => {
-    item.addEventListener('click', () => navigate(item.dataset.page));
-  });
-
-  /* ===== REAL-TIME CLOCK ===== */
-  const rtClock = document.getElementById('rtClock');
-  const rtDate = document.getElementById('rtDate');
-  function updateClock(){
-    const now = new Date();
-    const h = String(now.getHours()).padStart(2,'0');
-    const m = String(now.getMinutes()).padStart(2,'0');
-    const s = String(now.getSeconds()).padStart(2,'0');
-    if(rtClock) rtClock.textContent = `${h}:${m}:${s}`;
-    if(rtDate) rtDate.textContent = now.toLocaleDateString('id-ID',{
-      weekday:'long', day:'numeric', month:'long', year:'numeric'
-    });
-  }
-  setInterval(updateClock, 1000);
-  updateClock();
-
-  /* ===== PASSWORD GENERATOR ===== */
-  window.generatePassword = function(){
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*';
-    let pass = '';
-    for(let i=0; i<16; i++) pass += chars[Math.floor(Math.random()*chars.length)];
-    document.getElementById('passwordResult').textContent = pass;
-    showToast('Password Generated', 'Kata sandi acak 16-karakter berhasil dibuat!', 'success');
-  };
-
-  /* ===== TEXT COUNTER ===== */
-  window.toggleTextCounter = function(){
-    const box = document.getElementById('counterBox');
-    box.style.display = box.style.display === 'none' ? 'block' : 'none';
-  };
-  const counterInput = document.getElementById('counterInput');
-  if(counterInput){
-    counterInput.addEventListener('input', function(){
-      const val = this.value;
-      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
-      document.getElementById('counterResult').textContent = `${val.length} karakter · ${words} kata`;
-    });
-  }
-
-  /* ===== PRECISION TIMER ===== */
-  let timerInt = null;
-  let endTime = 0;
-  const T_KEY = 'zendxus_timer_v3';
-  const tDisp = document.getElementById('timerDisplay');
-  const tNote = document.getElementById('timerNote');
-
-  function pad(n){ return String(n).padStart(2,'0'); }
-
-  function renderTimerDisplay(ms){
-    if(ms < 0) ms = 0;
-    const totalSec = Math.ceil(ms / 1000);
-    const d = Math.floor(totalSec / 86400);
-    const h = Math.floor((totalSec % 86400) / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    if(tDisp) tDisp.textContent = `${pad(d)} : ${pad(h)} : ${pad(m)} : ${pad(s)}`;
-  }
-
-  function playAlarmBeep(){
-    try{
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      gain.gain.setValueAtTime(0.25, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.9);
-    }catch(e){}
-  }
-
-  window.startTimer = function(){
-    const d = Math.max(0, parseInt(document.getElementById('tDays').value) || 0);
-    const h = Math.max(0, parseInt(document.getElementById('tHours').value) || 0);
-    const m = Math.max(0, parseInt(document.getElementById('tMinutes').value) || 0);
-    const s = Math.max(0, parseInt(document.getElementById('tSeconds').value) || 0);
-    const totalMs = ((d * 24 + h) * 3600 + m * 60 + s) * 1000;
-
-    if(totalMs <= 0){
-      showToast('Durasi Kosong', 'Masukkan minimal 1 detik untuk memulai timer.', 'error');
-      return;
-    }
-
-    endTime = Date.now() + totalMs;
-    localStorage.setItem(T_KEY, endTime);
-    if(tDisp) tDisp.classList.add('running');
-    if(tNote) tNote.textContent = 'Timer sedang berjalan...';
-    showToast('Timer Dimulai', 'Hitung mundur aktif di latar belakang.', 'success');
-    runTimerTick();
-  };
-
-  function runTimerTick(){
-    clearInterval(timerInt);
-    timerInt = setInterval(() => {
-      const rem = endTime - Date.now();
-      renderTimerDisplay(rem);
-      if(rem <= 0){
-        clearInterval(timerInt);
-        timerInt = null;
-        localStorage.removeItem(T_KEY);
-        if(tDisp) tDisp.classList.remove('running');
-        if(tNote) tNote.textContent = 'WAKTU HABIS!';
-        playAlarmBeep();
-        showToast('Waktu Habis!', 'Timer yang kamu atur telah selesai.', 'success');
-      }
-    }, 200);
-  }
-
-  window.stopTimer = function(){
-    clearInterval(timerInt);
-    timerInt = null;
-    localStorage.removeItem(T_KEY);
-    if(tDisp) tDisp.classList.remove('running');
-    renderTimerDisplay(0);
-    if(tNote) tNote.textContent = 'Timer dihentikan & direset.';
-    showToast('Timer Dihentikan', 'Timer telah dikembalikan ke 00.', 'info');
-  };
-
-  (function restoreTimer(){
-    const saved = localStorage.getItem(T_KEY);
-    if(!saved) return;
-    const target = parseInt(saved);
-    const rem = target - Date.now();
-    if(rem > 0){
-      endTime = target;
-      if(tDisp) tDisp.classList.add('running');
-      if(tNote) tNote.textContent = 'Timer dipulihkan...';
-      runTimerTick();
-    } else {
-      localStorage.removeItem(T_KEY);
-    }
-  })();
-
-  /* ===== NUMBER COUNTER ===== */
-  const C_KEY = 'zendxus_counter_v3';
-  const cValEl = document.getElementById('counterValue');
-  let cVal = parseInt(localStorage.getItem(C_KEY)) || 0;
-
-  function updateCounterUI(){
-    if(cValEl) cValEl.textContent = cVal;
-    localStorage.setItem(C_KEY, cVal);
-  }
-
-  document.getElementById('counterAddBtn').addEventListener('click', () => {
-    cVal++;
-    updateCounterUI();
-    cValEl.classList.remove('bump');
-    void cValEl.offsetWidth;
-    cValEl.classList.add('bump');
-  });
-
-  window.resetCounter = function(){
-    cVal = 0;
-    updateCounterUI();
-    showToast('Counter Direset', 'Angka dikembalikan ke 0.', 'info');
-  };
-  updateCounterUI();
-
-  /* ===== SHOP FILTER & ORDER ===== */
-  window.filterShop = function(category, btnEl){
-    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-    if(btnEl) btnEl.classList.add('active');
-    document.querySelectorAll('.shop-item').forEach(item => {
-      if(category === 'all' || item.dataset.cat === category){
-        item.style.display = 'flex';
-      } else {
-        item.style.display = 'none';
-      }
-    });
-  };
-
-  window.orderProduct = function(name, price){
-    showToast('Mengarahkan ke CS', `Menyiapkan pesanan: ${name} (${price})`, 'success');
-    setTimeout(() => {
-      const msg = encodeURIComponent(`Halo Admin Zend'xus, saya mau order:\n• Produk: ${name}\n• Harga: ${price}`);
-      window.open(`https://wa.me/6289876543210?text=${msg}`, '_blank');
-    }, 900);
-  };
-
-  /* ===== DUAL WHATSAPP CS ===== */
-  window.openWA = function(number, adminName){
-    showToast('Membuka WhatsApp', `Menghubungkan ke ${adminName}...`, 'success');
-    setTimeout(() => {
-      const msg = encodeURIComponent(`Halo ${adminName}, saya butuh bantuan dari website ZEND'XUS.`);
-      window.open(`https://wa.me/${number}?text=${msg}`, '_blank');
-    }, 600);
-  };
-
-  /* ===== SPOTIFY-LIKE SOUND PLAYER (REAL WEBAUDIO SYNTH ENGINE) ===== */
-  const tracks = [
-    { title: 'Neon Horizon', artist: 'Ryzen Synth', album: 'Cyberpunk 2026', duration: 165, freq: 220 },
-    { title: 'Midnight Editing Flow', artist: 'Shiddix Nexus', album: 'Studio Sessions', duration: 192, freq: 261.63 },
-    { title: 'Deep Focus Quantum', artist: "ZEND'XUS Audio", album: 'Ambient Code', duration: 148, freq: 196 },
-    { title: 'Neon Rain Synth', artist: 'Aether Wave', album: 'Night Drive', duration: 180, freq: 293.66 },
-    { title: 'Kernel Overdrive', artist: 'Ryzen & Shiddix', album: 'Quantum OST', duration: 155, freq: 246.94 }
-  ];
-
-  let currentTrackIdx = 0;
-  let isPlaying = false;
-  let trackElapsed = 0;
-  let trackTimer = null;
-  let audioCtx = null;
-  let synthInterval = null;
-
-  function fmtTime(sec){
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${String(s).padStart(2,'0')}`;
-  }
-
-  function renderTrackList(){
-    const list = document.getElementById('spTrackList');
-    if(!list) return;
-    list.innerHTML = tracks.map((t, idx) => {
-      const active = idx === currentTrackIdx;
-      return `
-        <div class="sp-track ${active ? 'active' : ''}" onclick="selectTrack(${idx})">
-          <span>${active && isPlaying ? '<div class="eq-bars"><span></span><span></span><span></span></div>' : idx + 1}</span>
-          <div class="sp-t-info">
-            <div class="sp-t-thumb"><span class="material-icons-round" style="font-size:1.1rem">music_note</span></div>
+    <main>
+        <!-- HERO LANDING PAGE SECTION -->
+        <section id="home" class="hero">
             <div>
-              <div class="sp-t-name">${t.title}</div>
-              <div class="sp-t-artist">${t.artist}</div>
+                <div class="status-badge reveal">
+                    <span class="status-dot"></span>
+                    VINT'GS PROJECT • OPEN ORDER
+                </div>
+                <h1 class="reveal reveal-delay-1">
+                    CREATIVE STUDIO<br>
+                    BY <span class="glitch-text">RYZEN DEV</span>
+                </h1>
+                <div class="typing-wrapper reveal reveal-delay-2">
+                    <span>&gt;</span>
+                    <span id="typingText"></span>
+                    <span class="cursor-blink"></span>
+                </div>
+                <p class="hero-desc reveal reveal-delay-2">
+                    Menyediakan jasa pembuatan Website (.biz.id, .my.id, .web.id, Netlify & Vercel), jasa pembuatan Aplikasi Rp15.000, serta jasa Design Kaos, Logo & Grafis mulai dari Rp1.500.
+                </p>
+                <div class="hero-actions reveal reveal-delay-3">
+                    <a href="#services" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                        Lihat Daftar Harga
+                    </a>
+                    <a href="#contact" class="btn btn-outline">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                        Isi Format Order
+                    </a>
+                </div>
+
+                <div class="hero-metrics reveal reveal-delay-3">
+                    <div class="metric-box">
+                        <div class="metric-val">Rp1.500</div>
+                        <div class="metric-lbl">Start Design</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-val">Rp15.000</div>
+                        <div class="metric-lbl">App & Web</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-val">4 Metode</div>
+                        <div class="metric-lbl">Pembayaran</div>
+                    </div>
+                </div>
             </div>
-          </div>
-          <span class="sp-track-album">${t.album}</span>
-          <span style="text-align:right">${fmtTime(t.duration)}</span>
+
+            <!-- IDENTITY PROFILE CARD -->
+            <aside class="identity-card tilt-card reveal reveal-delay-2">
+                <div class="identity-photo-wrap" onclick="openLightbox('https://sanimgcdn.com/u/bc1fbb7793ad88bc65f13dbe9f2f2b7c.jpg', 'Identitas Ryzen')">
+                    <img src="https://sanimgcdn.com/u/bc1fbb7793ad88bc65f13dbe9f2f2b7c.jpg" alt="Foto Identitas Ryzen">
+                </div>
+                <div class="identity-meta">
+                    <div class="identity-top">
+                        <div class="identity-name">RYZEN</div>
+                        <span class="identity-tag">VINT'GS DEV</span>
+                    </div>
+                    <p class="identity-bio">
+                        Seorang programmer pemula, Designer dan Editor pemula, yang berusaha menjual jasa nya,untuk membantu ekonomi keluarga dan pembayaran spp pondok</p>
+                </div>
+            </aside>
+        </section>
+
+        <!-- AUDIO VISUALIZER SECTION -->
+        <section id="visualizer">
+            <div class="section-header reveal">
+                <span class="section-tag">// AUDIO SPECTRUM</span>
+                <h2 class="section-title">Sound Visualizer</h2>
+            </div>
+
+            <div class="visualizer-panel reveal">
+                <div class="visualizer-header">
+                    <div class="visualizer-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--neon-blue)" stroke-width="2.2">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                        RYZEN STUDIO SOUNDTRACK
+                    </div>
+                    <span id="musicStatusBadge" class="eq-badge">AUTOPLAY ACTIVE</span>
+                </div>
+
+                <canvas id="visualizerCanvas"></canvas>
+
+                <div class="visualizer-footer">
+                    <span id="musicHintText">Lagu diputar otomatis saat halaman dibuka. Gunakan tombol pojok kanan bawah untuk Play / Off.</span>
+                    <span>LOOP • STEREO</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- JASA & PRICELIST SECTION -->
+        <section id="services">
+            <div class="section-header reveal">
+                <span class="section-tag">// 01. SERVICES & PRICING</span>
+                <h2 class="section-title">Layanan & Daftar Harga</h2>
+            </div>
+
+            <div class="services-grid">
+                <!-- Jasa Website -->
+                <article class="glass-card service-card featured tilt-card reveal">
+                    <div>
+                        <div class="service-top-row">
+                            <span class="service-badge">Web Development</span>
+                            <span class="popular-tag">Best Seller</span>
+                        </div>
+                        <h3>Jasa Pembuatan Website</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Tersedia paket domain .biz.id, .my.id, .web.id maupun deploy Netlify & Vercel.
+                        </p>
+
+                        <div class="price-box">
+                            <div class="price-tier">
+                                <div>
+                                    <span class="tier-name">Website + Design</span>
+                                    <span class="tier-sub">Domain .biz.id / .my.id / .web.id</span>
+                                </div>
+                                <span class="tier-cost">Rp21.000</span>
+                            </div>
+                            <div class="price-tier">
+                                <div>
+                                    <span class="tier-name">Website Saja (Tanpa Design)</span>
+                                    <span class="tier-sub">.biz.id / .my.id / .web.id / Netlify / Vercel</span>
+                                </div>
+                                <span class="tier-cost">Rp15.000</span>
+                            </div>
+                            <div class="price-tier">
+                                <div>
+                                    <span class="tier-name">Paket Basic Netlify / Vercel</span>
+                                    <span class="tier-sub">Khusus deploy Netlify & Vercel</span>
+                                </div>
+                                <span class="tier-cost">Rp10.000</span>
+                            </div>
+                        </div>
+
+                        <ul class="service-list">
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Tampilan Responsif & Animasi Modern
+                            </li>
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Pilihan Domain .biz.id, .my.id & .web.id
+                            </li>
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Pengerjaan Cepat & Siap Online
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="#contact" class="btn btn-primary" style="width: 100%;" onclick="selectService('Website + Design (.biz.id / .my.id / .web.id) - Rp21.000')">
+                        Pesan Website
+                    </a>
+                </article>
+
+                <!-- Jasa Aplikasi -->
+                <article class="glass-card service-card tilt-card reveal reveal-delay-1">
+                    <div>
+                        <div class="service-top-row">
+                            <span class="service-badge">App Development</span>
+                        </div>
+                        <h3>Jasa Pembuatan Aplikasi</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Pembuatan aplikasi kustom ringan, tools, atau aplikasi mobile sesuai kebutuhan kamu.
+                        </p>
+
+                        <div class="price-box">
+                            <div class="price-tier">
+                                <div>
+                                    <span class="tier-name">Paket Pembuatan Aplikasi</span>
+                                    <span class="tier-sub">Harga standar per aplikasi</span>
+                                </div>
+                                <span class="tier-cost">Rp15.000</span>
+                            </div>
+                        </div>
+
+                        <ul class="service-list">
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Antarmuka Bersih & Mudah Dioperasikan
+                            </li>
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Cocok untuk Kebutuhan Harian & Proyek
+                            </li>
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Siap Dikirim & Dibantu Setup
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="#contact" class="btn btn-outline" style="width: 100%;" onclick="selectService('Jasa Pembuatan Aplikasi - Rp15.000')">
+                        Pesan Aplikasi
+                    </a>
+                </article>
+
+                <!-- Jasa Design -->
+                <article class="glass-card service-card tilt-card reveal reveal-delay-2">
+                    <div>
+                        <div class="service-top-row">
+                            <span class="service-badge">Graphic & Apparel</span>
+                        </div>
+                        <h3>Jasa Design</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Desain kaos, hoodie, logo, banner, atau kebutuhan grafis lainnya dengan harga hemat.
+                        </p>
+
+                        <div class="price-box">
+                            <div class="price-tier">
+                                <div>
+                                    <span class="tier-name">Design Kaos, Logo & Lainnya</span>
+                                    <span class="tier-sub">Harga mulai dari</span>
+                                </div>
+                                <span class="tier-cost">Rp1.500</span>
+                            </div>
+                        </div>
+
+                        <ul class="service-list">
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Desain Kaos, Hoodie & Logo Kustom
+                            </li>
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Harga Mulai Rp1.500 (Tergantung Kerumitan)
+                            </li>
+                            <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Hasil Rapi & Siap Digunakan
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="#contact" class="btn btn-outline" style="width: 100%;" onclick="selectService('Jasa Design Kaos / Logo / Lainnya - Mulai Rp1.500')">
+                        Pesan Design
+                    </a>
+                </article>
+            </div>
+
+            <!-- METODE PEMBAYARAN -->
+            <div class="payment-strip reveal">
+                <div>
+                    <div class="payment-title">METODE PEMBAYARAN TERSEDIA</div>
+                    <div style="font-size: 0.84rem; color: var(--text-muted);">Transaksi mudah, cepat, dan aman melalui:</div>
+                </div>
+                <div class="payment-methods">
+                    <span class="pay-chip">Cash</span>
+                    <span class="pay-chip">Dana</span>
+                    <span class="pay-chip">Gopay</span>
+                    <span class="pay-chip">QRIS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- JEDAG JEDUG VIDEO SECTION -->
+        <section id="video">
+            <div class="section-header reveal">
+                <span class="section-tag">// 02. MOTION & BEAT EDIT</span>
+                <h2 class="section-title">Jedag Jedug Video Showcase</h2>
+            </div>
+
+            <div class="glass-card video-showcase-grid reveal">
+                <div class="video-frame">
+                    <video id="showcaseVideo" controls playsinline preload="metadata">
+                        <source src="https://filetourl.org/f/6Bq5QHHt" type="video/mp4">
+                        Browser kamu tidak mendukung pemutar video HTML5.
+                    </video>
+                </div>
+
+                <div>
+                    <span class="service-badge">Beat Sync Edit</span>
+                    <h3 style="font-family: var(--font-display); font-size: 1.4rem; margin: 0.6rem 0;">
+                        RYZEN JEDAG JEDUG #01
+                    </h3>
+                    <div class="beat-visualizer" aria-hidden="true">
+                        <div class="beat-bar"></div>
+                        <div class="beat-bar"></div>
+                        <div class="beat-bar"></div>
+                        <div class="beat-bar"></div>
+                        <div class="beat-bar"></div>
+                        <div class="beat-bar"></div>
+                        <div class="beat-bar"></div>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 1.5rem;">
+                        Karya editing video transisi beat-sync dengan efek gerak dinamis dan visual tajam. Tekan tombol putar pada player di samping untuk menonton langsung.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- HASIL DESIGN KAOS & HOODIE SECTION -->
+        <section id="designs">
+            <div class="section-header reveal">
+                <span class="section-tag">// 03. APPAREL PORTFOLIO</span>
+                <h2 class="section-title">Hasil Design Kaos & Hoodie</h2>
+            </div>
+
+            <div class="design-grid">
+                <!-- Design 1 -->
+                <article class="glass-card design-card tilt-card reveal" onclick="openLightbox('https://sanimgcdn.com/u/635e54be9f6a2d6f25c09a731eae7e3b.jpg', 'Apparel Design #01')">
+                    <div class="design-img-wrap">
+                        <img src="https://sanimgcdn.com/u/635e54be9f6a2d6f25c09a731eae7e3b.jpg" alt="Hasil Design Kaos dan Hoodie 1" loading="lazy">
+                        <div class="design-overlay">
+                            <span class="design-num">DESIGN 01 • KLIK ZOOM</span>
+                            <h3 class="design-title">Kaos & Hoodie Concept #1</h3>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Design 2 -->
+                <article class="glass-card design-card tilt-card reveal reveal-delay-1" onclick="openLightbox('https://sanimgcdn.com/u/4c95427dba5a4f9f8017f869ff2fa5d8.jpg', 'Apparel Design #02')">
+                    <div class="design-img-wrap">
+                        <img src="https://sanimgcdn.com/u/4c95427dba5a4f9f8017f869ff2fa5d8.jpg" alt="Hasil Design Kaos dan Hoodie 2" loading="lazy">
+                        <div class="design-overlay">
+                            <span class="design-num">DESIGN 02 • KLIK ZOOM</span>
+                            <h3 class="design-title">Kaos & Hoodie Concept #2</h3>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Design 3 -->
+                <article class="glass-card design-card tilt-card reveal reveal-delay-2" onclick="openLightbox('https://sanimgcdn.com/u/b4741cac41b079e59e9ba8dd62649616.jpg', 'Apparel Design #03')">
+                    <div class="design-img-wrap">
+                        <img src="https://sanimgcdn.com/u/b4741cac41b079e59e9ba8dd62649616.jpg" alt="Hasil Design Kaos dan Hoodie 3" loading="lazy">
+                        <div class="design-overlay">
+                            <span class="design-num">DESIGN 03 • KLIK ZOOM</span>
+                            <h3 class="design-title">Kaos & Hoodie Concept #3</h3>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Design 4 -->
+                <article class="glass-card design-card tilt-card reveal" onclick="openLightbox('https://sanimgcdn.com/u/6bb380a7ea488ea9e7a0fbf240de7a3f.jpg', 'Apparel Design #04')">
+                    <div class="design-img-wrap">
+                        <img src="https://sanimgcdn.com/u/6bb380a7ea488ea9e7a0fbf240de7a3f.jpg" alt="Hasil Design Kaos dan Hoodie 4" loading="lazy">
+                        <div class="design-overlay">
+                            <span class="design-num">DESIGN 04 • KLIK ZOOM</span>
+                            <h3 class="design-title">Kaos & Hoodie Concept #4</h3>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Design 5 -->
+                <article class="glass-card design-card tilt-card reveal reveal-delay-1" onclick="openLightbox('https://sanimgcdn.com/u/88e964c1536f4ac321c8988b545112e8.jpg', 'Apparel Design #05')">
+                    <div class="design-img-wrap">
+                        <img src="https://sanimgcdn.com/u/88e964c1536f4ac321c8988b545112e8.jpg" alt="Hasil Design Kaos dan Hoodie 5" loading="lazy">
+                        <div class="design-overlay">
+                            <span class="design-num">DESIGN 05 • KLIK ZOOM</span>
+                            <h3 class="design-title">Kaos & Hoodie Concept #5</h3>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- CONTACT FORMAT ONLY (NO NUMBER DISPLAYED) -->
+        <section id="contact">
+            <div class="section-header reveal">
+                <span class="section-tag">// 04. ORDER FORMAT</span>
+                <h2 class="section-title">Format Pemesanan</h2>
+            </div>
+
+            <div class="glass-card contact-grid reveal">
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 0.7rem;">
+                        Kirim Format Pesanan Kamu
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">
+                        Lengkapi format pemesanan di samping lalu tekan tombol kirim. Pesanan kamu akan langsung diarahkan ke WhatsApp dengan format rapi sesuai pilihan paket dan metode pembayaran.
+                    </p>
+
+                    <div class="contact-note-card">
+                        <div style="font-family: var(--font-tech); font-size: 0.82rem; color: var(--neon-green); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 0.45rem;">
+                            ALUR PEMESANAN CEPAT
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.88rem;">
+                            1. Isi nama dan detail kebutuhan proyek.<br>
+                            2. Pilih layanan serta metode pembayaran (Cash, Dana, Gopay, atau QRIS).<br>
+                            3. Klik tombol kirim via WhatsApp untuk mulai diskusi pengerjaan.
+                        </p>
+                    </div>
+                </div>
+
+                <form class="contact-form" id="orderForm" novalidate>
+                    <div class="input-group">
+                        <label for="clientName">Nama Kamu</label>
+                        <input type="text" id="clientName" placeholder="Masukkan nama lengkap atau panggilan" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="serviceSelect">Pilih Layanan & Paket</label>
+                        <select id="serviceSelect">
+                            <option value="Website + Design (.biz.id / .my.id / .web.id) - Rp21.000">Website + Design (.biz.id / .my.id / .web.id) - Rp21.000</option>
+                            <option value="Website Saja (Tanpa Design) - Rp15.000">Website Saja (Tanpa Design) - Rp15.000</option>
+                            <option value="Website Basic Netlify / Vercel - Rp10.000">Website Basic Netlify / Vercel - Rp10.000</option>
+                            <option value="Jasa Pembuatan Aplikasi - Rp15.000">Jasa Pembuatan Aplikasi - Rp15.000</option>
+                            <option value="Jasa Design Kaos / Logo / Lainnya - Mulai Rp1.500">Jasa Design Kaos / Logo / Lainnya - Mulai Rp1.500</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="paymentSelect">Metode Pembayaran</label>
+                        <select id="paymentSelect">
+                            <option value="Dana">Dana</option>
+                            <option value="Gopay">Gopay</option>
+                            <option value="QRIS">QRIS</option>
+                            <option value="Cash">Cash</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="orderNote">Detail Pesanan</label>
+                        <textarea id="orderNote" rows="3" placeholder="Tuliskan domain yang diinginkan (.biz.id / .my.id / .web.id), konsep aplikasi, atau detail design..." required></textarea>
+                    </div>
+
+                    <div id="inlineFeedback" class="inline-feedback"></div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Kirim via WhatsApp
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- BOTTOM-RIGHT PLAY / OFF MUSIC BUTTON -->
+    <button type="button" id="musicToggleBtn" class="music-toggle-btn" aria-label="Play atau Off Musik">
+        <span class="music-pulse"></span>
+        <svg id="musicIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span id="musicBtnLabel">MUSIC: OFF</span>
+    </button>
+
+    <footer>
+        <p>&copy; 2026 <span>RYZEN</span> • VINT'GS PROJECT. Web, App & Design Studio.</p>
+    </footer>
+
+    <!-- LIGHTBOX MODAL UNTUK ZOOM FOTO -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+        <div class="lightbox-content">
+            <button class="lightbox-close" onclick="closeLightbox(event)" aria-label="Tutup Preview">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <img id="lightboxImg" src="" alt="Preview Gambar">
         </div>
-      `;
-    }).join('');
-  }
+    </div>
 
-  function startAmbientSynth(baseFreq){
-    stopAmbientSynth();
-    try{
-      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if(audioCtx.state === 'suspended') audioCtx.resume();
-      const notes = [baseFreq, baseFreq * 1.25, baseFreq * 1.5, baseFreq * 1.875];
-      let step = 0;
-      synthInterval = setInterval(() => {
-        if(!isPlaying) return;
-        const vol = (document.getElementById('spVolume').value || 70) / 100 * 0.08;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(Math.max(0.002, vol), audioCtx.currentTime + 0.15);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.75);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.8);
-        step++;
-      }, 650);
-    }catch(e){}
-  }
+    <script>
+        /* =========================================
+           1. LOADING SCREEN
+           ========================================= */
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+            }, 350);
+            tryAutoplayMusic();
+        });
 
-  function stopAmbientSynth(){
-    clearInterval(synthInterval);
-    synthInterval = null;
-  }
+        /* =========================================
+           2. AUTOPLAY MUSIC + VISUALIZER + PLAY/OFF
+           ========================================= */
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggleBtn = document.getElementById('musicToggleBtn');
+        const musicBtnLabel = document.getElementById('musicBtnLabel');
+        const musicStatusBadge = document.getElementById('musicStatusBadge');
+        const musicHintText = document.getElementById('musicHintText');
+        const visCanvas = document.getElementById('visualizerCanvas');
+        const visCtx = visCanvas.getContext('2d');
 
-  function updatePlayerBar(){
-    const t = tracks[currentTrackIdx];
-    document.getElementById('spNowTitle').textContent = t.title;
-    document.getElementById('spNowArtist').textContent = t.artist;
-    document.getElementById('spTotalTime').textContent = fmtTime(t.duration);
-    document.getElementById('spCurrentTime').textContent = fmtTime(trackElapsed);
-    document.getElementById('spSeekBar').value = Math.floor((trackElapsed / t.duration) * 100);
-    const iconName = isPlaying ? 'pause' : 'play_arrow';
-    document.getElementById('spPlayIcon').textContent = iconName;
-    document.getElementById('spBigPlayIcon').textContent = iconName;
-    renderTrackList();
-  }
+        let isMusicPlaying = false;
+        let userManuallyStopped = false;
 
-  window.selectTrack = function(idx){
-    currentTrackIdx = idx;
-    trackElapsed = 0;
-    isPlaying = true;
-    startAmbientSynth(tracks[currentTrackIdx].freq);
-    startTrackProgress();
-    updatePlayerBar();
-    showToast('Now Playing', `${tracks[idx].title} — ${tracks[idx].artist}`, 'success');
-  };
+        function updateMusicUI(playing) {
+            isMusicPlaying = playing;
+            if (playing) {
+                musicToggleBtn.classList.add('playing');
+                musicBtnLabel.textContent = 'MUSIC: ON';
+                musicStatusBadge.classList.remove('muted');
+                musicStatusBadge.textContent = 'PLAYING';
+                musicHintText.textContent = 'Musik sedang diputar. Klik tombol MUSIC: ON di pojok kanan bawah untuk mematikan.';
+            } else {
+                musicToggleBtn.classList.remove('playing');
+                musicBtnLabel.textContent = 'MUSIC: OFF';
+                musicStatusBadge.classList.add('muted');
+                musicStatusBadge.textContent = 'OFF';
+                musicHintText.textContent = 'Musik dalam posisi OFF. Klik tombol MUSIC: OFF di pojok kanan bawah untuk memutar kembali.';
+            }
+        }
 
-  window.toggleAudioPlay = function(){
-    isPlaying = !isPlaying;
-    if(isPlaying){
-      startAmbientSynth(tracks[currentTrackIdx].freq);
-      startTrackProgress();
-    } else {
-      stopAmbientSynth();
-      clearInterval(trackTimer);
-    }
-    updatePlayerBar();
-  };
+        function startMusic() {
+            userManuallyStopped = false;
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    updateMusicUI(true);
+                }).catch(() => {
+                    updateMusicUI(false);
+                });
+            }
+        }
 
-  window.nextTrack = function(){
-    selectTrack((currentTrackIdx + 1) % tracks.length);
-  };
+        function stopMusic(manual = false) {
+            if (manual) userManuallyStopped = true;
+            bgMusic.pause();
+            updateMusicUI(false);
+        }
 
-  window.prevTrack = function(){
-    selectTrack((currentTrackIdx - 1 + tracks.length) % tracks.length);
-  };
+        function tryAutoplayMusic() {
+            if (userManuallyStopped) return;
+            const promise = bgMusic.play();
+            if (promise !== undefined) {
+                promise.then(() => {
+                    updateMusicUI(true);
+                }).catch(() => {
+                    updateMusicUI(false);
+                    const unlockOnce = () => {
+                        if (userManuallyStopped || !bgMusic.paused) return;
+                        startMusic();
+                        document.removeEventListener('pointerdown', unlockOnce);
+                        document.removeEventListener('keydown', unlockOnce);
+                    };
+                    document.addEventListener('pointerdown', unlockOnce, { once: true });
+                    document.addEventListener('keydown', unlockOnce, { once: true });
+                });
+            }
+        }
 
-  function startTrackProgress(){
-    clearInterval(trackTimer);
-    trackTimer = setInterval(() => {
-      if(!isPlaying) return;
-      trackElapsed++;
-      if(trackElapsed >= tracks[currentTrackIdx].duration){
-        nextTrack();
-      } else {
-        updatePlayerBar();
-      }
-    }, 1000);
-  }
+        musicToggleBtn.addEventListener('click', () => {
+            if (!bgMusic.paused) {
+                stopMusic(true);
+            } else {
+                startMusic();
+            }
+        });
 
-  document.getElementById('spSeekBar').addEventListener('input', function(){
-    const dur = tracks[currentTrackIdx].duration;
-    trackElapsed = Math.floor((this.value / 100) * dur);
-    updatePlayerBar();
-  });
+        bgMusic.addEventListener('play', () => updateMusicUI(true));
+        bgMusic.addEventListener('pause', () => updateMusicUI(false));
+        bgMusic.addEventListener('error', () => {
+            updateMusicUI(false);
+            musicHintText.textContent = 'Gagal memuat audio dari server eksternal. Periksa koneksi atau link audio.';
+        });
 
-  renderTrackList();
-  updatePlayerBar();
+        const showcaseVideo = document.getElementById('showcaseVideo');
+        if (showcaseVideo) {
+            showcaseVideo.addEventListener('play', () => {
+                if (!bgMusic.paused) {
+                    stopMusic(false);
+                }
+            });
+        }
 
-  /* ===== ANIMATIONS SETTING ===== */
-  document.getElementById('animations').addEventListener('change', function(){
-    document.querySelectorAll('.page').forEach(p => {
-      p.style.animation = this.checked ? '' : 'none';
-    });
-    showToast('Settings Updated', this.checked ? 'Animasi diaktifkan' : 'Animasi dimatikan', 'info');
-  });
-})();
-</script>
+        function resizeVisualizer() {
+            const rect = visCanvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            visCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            visCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            visCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeVisualizer);
+        resizeVisualizer();
 
+        let wavePhase = 0;
+
+        function drawVisualizer() {
+            const width = visCanvas.clientWidth;
+            const height = visCanvas.clientHeight;
+            visCtx.clearRect(0, 0, width, height);
+
+            visCtx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+            visCtx.lineWidth = 1;
+            visCtx.beginPath();
+            visCtx.moveTo(0, height - 8);
+            visCtx.lineTo(width, height - 8);
+            visCtx.stroke();
+
+            const barCount = Math.max(24, Math.floor(width / 14));
+            const gap = 4;
+            const barWidth = Math.max(3, (width - gap * (barCount - 1)) / barCount);
+            const active = !bgMusic.paused;
+
+            if (active) {
+                wavePhase += 0.085;
+            }
+
+            for (let i = 0; i < barCount; i++) {
+                let norm = 0.06;
+                if (active) {
+                    const waveA = Math.sin(i * 0.35 + wavePhase) * 0.5 + 0.5;
+                    const waveB = Math.cos(i * 0.19 - wavePhase * 1.35) * 0.5 + 0.5;
+                    const pulse = Math.sin(wavePhase * 0.6) * 0.12 + 0.12;
+                    norm = 0.16 + (waveA * 0.52 + waveB * 0.25 + pulse);
+                    if (norm > 0.98) norm = 0.98;
+                }
+
+                const barHeight = Math.max(4, norm * (height - 20));
+                const x = i * (barWidth + gap);
+                const y = height - 8 - barHeight;
+
+                const grad = visCtx.createLinearGradient(0, y, 0, height - 8);
+                grad.addColorStop(0, active ? '#00ff88' : 'rgba(0, 240, 255, 0.35)');
+                grad.addColorStop(1, active ? '#00f0ff' : 'rgba(0, 240, 255, 0.15)');
+
+                visCtx.fillStyle = grad;
+                visCtx.beginPath();
+                visCtx.roundRect(x, y, barWidth, barHeight, 3);
+                visCtx.fill();
+            }
+
+            requestAnimationFrame(drawVisualizer);
+        }
+        drawVisualizer();
+
+        /* =========================================
+           3. CURSOR SPOTLIGHT & PARTICLE CANVAS
+           ========================================= */
+        const cursorGlow = document.getElementById('cursorGlow');
+        window.addEventListener('mousemove', (e) => {
+            cursorGlow.style.left = e.clientX + 'px';
+            cursorGlow.style.top = e.clientY + 'px';
+        });
+
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 1.8 + 0.6;
+                this.color = Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.55)' : 'rgba(0, 255, 136, 0.55)';
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(55, Math.floor(window.innerWidth / 22));
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${0.12 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.7;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        /* =========================================
+           4. 3D INTERACTIVE TILT ON CARDS
+           ========================================= */
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -3.5;
+                const rotateY = ((x - centerX) / centerX) * 3.5;
+                card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)';
+            });
+        });
+
+        /* =========================================
+           5. TYPING EFFECT IN HERO
+           ========================================= */
+        const roles = [
+            'Website + Design Rp21.000 (.biz.id / .my.id / .web.id)',
+            'Website Saja Rp15.000 | Netlify & Vercel Rp10.000',
+            'Jasa Pembuatan Aplikasi Rp15.000',
+            'Jasa Design Kaos, Logo & Grafis Mulai Rp1.500'
+        ];
+        let roleIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typingEl = document.getElementById('typingText');
+
+        function typeLoop() {
+            const current = roles[roleIndex];
+            if (isDeleting) {
+                typingEl.textContent = current.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingEl.textContent = current.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let speed = isDeleting ? 32 : 60;
+
+            if (!isDeleting && charIndex === current.length) {
+                speed = 1600;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                roleIndex = (roleIndex + 1) % roles.length;
+                speed = 320;
+            }
+            setTimeout(typeLoop, speed);
+        }
+        typeLoop();
+
+        /* =========================================
+           6. SCROLL REVEAL, PROGRESS BAR & ACTIVE NAV
+           ========================================= */
+        const revealEls = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealEls.forEach(el => revealObserver.observe(el));
+
+        const sections = document.querySelectorAll('section[id]');
+        const navItems = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            const scrollProgress = document.getElementById('scrollProgress');
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            scrollProgress.style.width = pct + '%';
+
+            if (scrollTop > 30) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            let currentId = '';
+            sections.forEach(sec => {
+                const top = sec.offsetTop - 140;
+                if (scrollTop >= top) {
+                    currentId = sec.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(a => {
+                a.classList.remove('active-link');
+                if (a.getAttribute('href') === '#' + currentId) {
+                    a.classList.add('active-link');
+                }
+            });
+        });
+
+        /* =========================================
+           7. MOBILE MENU & SERVICE PRESELECT
+           ========================================= */
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('open');
+        });
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => navLinks.classList.remove('open'));
+        });
+
+        function selectService(value) {
+            const selectEl = document.getElementById('serviceSelect');
+            if (selectEl) {
+                selectEl.value = value;
+            }
+        }
+
+        /* =========================================
+           8. LIGHTBOX MODAL FOR IDENTITY & DESIGNS
+           ========================================= */
+        function openLightbox(src, alt) {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightboxImg');
+            img.src = src;
+            img.alt = alt;
+            lightbox.classList.add('open');
+        }
+
+        function closeLightbox(event) {
+            if (event.target.id === 'lightbox' || event.target.closest('.lightbox-close')) {
+                document.getElementById('lightbox').classList.remove('open');
+            }
+        }
+
+        /* =========================================
+           9. DIRECT WHATSAPP FORMAT SENDER
+           ========================================= */
+        document.getElementById('orderForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('clientName').value.trim();
+            const service = document.getElementById('serviceSelect').value;
+            const payment = document.getElementById('paymentSelect').value;
+            const note = document.getElementById('orderNote').value.trim();
+            const feedback = document.getElementById('inlineFeedback');
+
+            if (!name || !note) {
+                feedback.className = 'inline-feedback error';
+                feedback.textContent = 'Harap isi nama dan detail pesanan terlebih dahulu.';
+                return;
+            }
+
+            feedback.className = 'inline-feedback success';
+            feedback.textContent = 'Format siap, membuka WhatsApp...';
+
+            const message = `Halo Ryzen, saya ingin melakukan pemesanan:\n\nNama: ${name}\nLayanan: ${service}\nPembayaran: ${payment}\nDetail Pesanan: ${note}`;
+            const waUrl = `https://wa.me/62895337727870?text=${encodeURIComponent(message)}`;
+
+            window.location.href = waUrl;
+        });
+    </script>
 </body>
-    </html>
+</html>
