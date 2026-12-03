@@ -1,2216 +1,2394 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="dark scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RYZEN | Digital Studio, Design</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Orbitron:wght@700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #030509;
-            --bg-surface: rgba(11, 16, 28, 0.74);
-            --border-glass: rgba(0, 240, 255, 0.22);
-            --neon-blue: #00f0ff;
-            --neon-green: #00ff88;
-            --neon-purple: #a855f7;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --font-display: 'Orbitron', sans-serif;
-            --font-tech: 'Chakra Petch', sans-serif;
-            --font-body: 'Space Grotesk', sans-serif;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            font-family: var(--font-body);
-            overflow-x: hidden;
-            line-height: 1.65;
-        }
-
-        /* =========================================
-           1. LOADING SCREEN
-           ========================================= */
-        #preloader {
-            position: fixed;
-            inset: 0;
-            background: #030509;
-            z-index: 99999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
-        }
-
-        #preloader.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .loader-orbit {
-            position: relative;
-            width: 84px;
-            height: 84px;
-            display: grid;
-            place-items: center;
-        }
-
-        .loader-circle {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            border: 3px solid transparent;
-            border-top-color: var(--neon-blue);
-            border-right-color: var(--neon-green);
-            animation: spinLoader 0.95s linear infinite;
-            box-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
-        }
-
-        .loader-brand {
-            font-family: var(--font-display);
-            font-weight: 900;
-            font-size: 0.9rem;
-            letter-spacing: 2px;
-            color: #fff;
-        }
-
-        .loader-brand span {
-            color: var(--neon-blue);
-        }
-
-        .loader-label {
-            font-family: var(--font-tech);
-            font-size: 0.85rem;
-            letter-spacing: 2px;
-            color: var(--neon-green);
-            text-transform: uppercase;
-        }
-
-        @keyframes spinLoader {
-            to { transform: rotate(360deg); }
-        }
-
-        /* =========================================
-           2. BACKGROUND CANVAS, SPOTLIGHT & AMBIENT
-           ========================================= */
-        #particleCanvas {
-            position: fixed;
-            inset: 0;
-            z-index: -3;
-            pointer-events: none;
-        }
-
-        .bg-grid {
-            position: fixed;
-            inset: 0;
-            background-image: 
-                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
-            background-size: 48px 48px;
-            z-index: -2;
-            pointer-events: none;
-            animation: gridDrift 22s linear infinite;
-        }
-
-        @keyframes gridDrift {
-            0% { background-position: 0 0; }
-            100% { background-position: 48px 48px; }
-        }
-
-        .cursor-glow {
-            position: fixed;
-            width: 420px;
-            height: 420px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 240, 255, 0.12) 0%, rgba(0, 255, 136, 0.04) 40%, transparent 70%);
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        .ambient-orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(130px);
-            z-index: -2;
-            pointer-events: none;
-            opacity: 0.36;
-            animation: floatOrb 12s infinite alternate ease-in-out;
-        }
-
-        .orb-1 {
-            width: 380px;
-            height: 380px;
-            background: var(--neon-blue);
-            top: -110px;
-            left: -90px;
-        }
-
-        .orb-2 {
-            width: 400px;
-            height: 400px;
-            background: var(--neon-green);
-            bottom: -120px;
-            right: -90px;
-            animation-delay: -6s;
-        }
-
-        @keyframes floatOrb {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(55px, 45px) scale(1.15); }
-        }
-
-        /* =========================================
-           3. TOP SCROLL PROGRESS & NAVBAR
-           ========================================= */
-        .scroll-progress {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 3px;
-            width: 0%;
-            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green), var(--neon-purple));
-            z-index: 1002;
-            box-shadow: 0 0 12px var(--neon-green);
-        }
-
-        header {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            z-index: 1000;
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            background: rgba(3, 5, 9, 0.8);
-            border-bottom: 1px solid rgba(0, 240, 255, 0.14);
-            transition: box-shadow 0.3s ease, background 0.3s ease;
-        }
-
-        header.scrolled {
-            background: rgba(3, 5, 9, 0.94);
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7);
-        }
-
-        .nav-container {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 0.95rem 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .brand-logo {
-            font-family: var(--font-display);
-            font-weight: 900;
-            font-size: 1.5rem;
-            letter-spacing: 2.5px;
-            color: #fff;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        .brand-logo span {
-            color: var(--neon-blue);
-            text-shadow: 0 0 16px rgba(0, 240, 255, 0.8);
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1.7rem;
-            list-style: none;
-        }
-
-        .nav-links a {
-            font-family: var(--font-tech);
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.94rem;
-            font-weight: 600;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            position: relative;
-            padding: 0.25rem 0;
-            transition: color 0.25s ease;
-        }
-
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0%;
-            height: 2px;
-            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
-            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .nav-links a:hover,
-        .nav-links a.active-link {
-            color: #fff;
-        }
-
-        .nav-links a:hover::after,
-        .nav-links a.active-link::after {
-            width: 100%;
-        }
-
-        .menu-toggle {
-            display: none;
-            background: rgba(0, 240, 255, 0.08);
-            border: 1px solid var(--border-glass);
-            color: var(--neon-blue);
-            padding: 0.5rem;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        /* =========================================
-           4. MARQUEE RUNNING BANNER
-           ========================================= */
-        .marquee-strip {
-            margin-top: 64px;
-            background: linear-gradient(90deg, rgba(0, 240, 255, 0.08), rgba(0, 255, 136, 0.08));
-            border-bottom: 1px solid rgba(0, 240, 255, 0.16);
-            overflow: hidden;
-            padding: 0.55rem 0;
-            white-space: nowrap;
-        }
-
-        .marquee-track {
-            display: inline-flex;
-            gap: 2.5rem;
-            animation: marqueeScroll 24s linear infinite;
-        }
-
-        .marquee-item {
-            font-family: var(--font-tech);
-            font-size: 0.84rem;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: var(--text-main);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .marquee-dot {
-            width: 6px;
-            height: 6px;
-            background: var(--neon-green);
-            border-radius: 50%;
-            box-shadow: 0 0 8px var(--neon-green);
-        }
-
-        @keyframes marqueeScroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        /* =========================================
-           5. LAYOUT & SCROLL REVEAL
-           ========================================= */
-        main {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 0 1.5rem 4.5rem;
-        }
-
-        section {
-            padding: 5.5rem 0 2.2rem;
-        }
-
-        .reveal {
-            opacity: 0;
-            transform: translateY(34px);
-            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .reveal-delay-1 { transition-delay: 0.1s; }
-        .reveal-delay-2 { transition-delay: 0.2s; }
-        .reveal-delay-3 { transition-delay: 0.3s; }
-
-        .section-header {
-            margin-bottom: 2.4rem;
-        }
-
-        .section-tag {
-            font-family: var(--font-tech);
-            font-size: 0.84rem;
-            font-weight: 700;
-            color: var(--neon-blue);
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            display: inline-block;
-            margin-bottom: 0.45rem;
-            padding: 0.22rem 0.7rem;
-            background: rgba(0, 240, 255, 0.08);
-            border-left: 3px solid var(--neon-blue);
-        }
-
-        .section-title {
-            font-family: var(--font-display);
-            font-size: clamp(1.65rem, 3.8vw, 2.5rem);
-            font-weight: 900;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        /* =========================================
-           6. HERO LANDING PAGE + IDENTITY CARD
-           ========================================= */
-        .hero {
-            min-height: calc(100vh - 100px);
-            display: grid;
-            grid-template-columns: 1.25fr 0.75fr;
-            gap: 2.5rem;
-            align-items: center;
-            padding-top: 2.2rem;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.6rem;
-            padding: 0.45rem 1.15rem;
-            border-radius: 999px;
-            background: rgba(0, 255, 136, 0.08);
-            border: 1px solid rgba(0, 255, 136, 0.35);
-            color: var(--neon-green);
-            font-family: var(--font-tech);
-            font-size: 0.85rem;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            margin-bottom: 1.35rem;
-            box-shadow: 0 0 22px rgba(0, 255, 136, 0.14);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--neon-green);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--neon-green);
-            animation: pulseDot 1.4s infinite;
-        }
-
-        @keyframes pulseDot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.35; transform: scale(1.4); }
-        }
-
-        .hero h1 {
-            font-family: var(--font-display);
-            font-size: clamp(2.25rem, 5.2vw, 4.25rem);
-            font-weight: 900;
-            line-height: 1.1;
-            letter-spacing: 1.5px;
-            margin-bottom: 1.1rem;
-            text-transform: uppercase;
-        }
-
-        .glitch-text {
-            display: inline-block;
-            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green), var(--neon-blue));
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shimmerGradient 3.5s linear infinite;
-        }
-
-        @keyframes shimmerGradient {
-            to { background-position: 200% center; }
-        }
-
-        .typing-wrapper {
-            font-family: var(--font-tech);
-            font-size: 1.15rem;
-            font-weight: 600;
-            color: var(--neon-blue);
-            margin-bottom: 1.15rem;
-            min-height: 1.8rem;
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
-        }
-
-        .cursor-blink {
-            display: inline-block;
-            width: 2px;
-            height: 1.2em;
-            background: var(--neon-green);
-            animation: blinkCursor 0.8s infinite;
-        }
-
-        @keyframes blinkCursor {
-            0%, 49% { opacity: 1; }
-            50%, 100% { opacity: 0; }
-        }
-
-        .hero-desc {
-            max-width: 620px;
-            color: var(--text-muted);
-            font-size: 1.03rem;
-            margin-bottom: 2rem;
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 2.5rem;
-        }
-
-        .hero-metrics {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(120px, 1fr));
-            gap: 1rem;
-            width: 100%;
-            max-width: 540px;
-        }
-
-        .metric-box {
-            background: rgba(11, 16, 28, 0.72);
-            border: 1px solid rgba(0, 240, 255, 0.22);
-            border-radius: 14px;
-            padding: 0.95rem 1.05rem;
-            backdrop-filter: blur(12px);
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
-
-        .metric-box:hover {
-            transform: translateY(-4px);
-            border-color: var(--neon-green);
-        }
-
-        .metric-val {
-            font-family: var(--font-display);
-            font-size: 1.28rem;
-            font-weight: 900;
-            color: var(--neon-green);
-        }
-
-        .metric-lbl {
-            font-family: var(--font-tech);
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-top: 0.15rem;
-        }
-
-        /* Identity Showcase Card */
-        .identity-card {
-            background: var(--bg-surface);
-            border: 1px solid rgba(0, 240, 255, 0.32);
-            border-radius: 22px;
-            padding: 1.25rem;
-            backdrop-filter: blur(18px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(0, 240, 255, 0.12);
-            transition: transform 0.35s ease, border-color 0.35s ease;
-        }
-
-        .identity-card:hover {
-            border-color: var(--neon-green);
-        }
-
-        .identity-photo-wrap {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid rgba(0, 255, 136, 0.3);
-            background: #070b14;
-            cursor: pointer;
-        }
-
-        .identity-photo-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.5s ease;
-        }
-
-        .identity-card:hover .identity-photo-wrap img {
-            transform: scale(1.04);
-        }
-
-        .identity-meta {
-            margin-top: 1.1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .identity-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .identity-name {
-            font-family: var(--font-display);
-            font-size: 1.2rem;
-            font-weight: 900;
-            color: #fff;
-            letter-spacing: 1.5px;
-        }
-
-        .identity-tag {
-            font-family: var(--font-tech);
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: var(--neon-blue);
-            background: rgba(0, 240, 255, 0.1);
-            border: 1px solid rgba(0, 240, 255, 0.25);
-            padding: 0.22rem 0.6rem;
-            border-radius: 6px;
-        }
-
-        .identity-bio {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-        }
-
-        /* =========================================
-           7. AUDIO VISUALIZER PANEL
-           ========================================= */
-        .visualizer-panel {
-            background: var(--bg-surface);
-            border: 1px solid rgba(0, 240, 255, 0.28);
-            border-radius: 20px;
-            padding: 1.5rem 1.75rem;
-            backdrop-filter: blur(18px);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 240, 255, 0.1);
-        }
-
-        .visualizer-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1.1rem;
-        }
-
-        .visualizer-title {
-            font-family: var(--font-display);
-            font-size: 1.05rem;
-            font-weight: 800;
-            letter-spacing: 1.2px;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .eq-badge {
-            font-family: var(--font-tech);
-            font-size: 0.76rem;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            padding: 0.25rem 0.7rem;
-            border-radius: 999px;
-            background: rgba(0, 255, 136, 0.12);
-            border: 1px solid rgba(0, 255, 136, 0.35);
-            color: var(--neon-green);
-        }
-
-        .eq-badge.muted {
-            background: rgba(148, 163, 184, 0.12);
-            border-color: rgba(148, 163, 184, 0.3);
-            color: var(--text-muted);
-        }
-
-        #visualizerCanvas {
-            width: 100%;
-            height: 130px;
-            display: block;
-            border-radius: 14px;
-            background: rgba(3, 5, 10, 0.85);
-            border: 1px solid rgba(0, 240, 255, 0.16);
-        }
-
-        .visualizer-footer {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            margin-top: 0.95rem;
-            font-family: var(--font-tech);
-            font-size: 0.84rem;
-            color: var(--text-muted);
-        }
-
-        /* =========================================
-           8. BUTTONS & 3D TILT GLASS CARDS
-           ========================================= */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.65rem;
-            padding: 0.92rem 1.75rem;
-            border-radius: 10px;
-            font-family: var(--font-tech);
-            font-weight: 700;
-            font-size: 0.96rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-            border: none;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
-            color: #030509;
-            box-shadow: 0 0 24px rgba(0, 240, 255, 0.32);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 0 36px rgba(0, 255, 136, 0.55);
-        }
-
-        .btn-outline {
-            background: rgba(255, 255, 255, 0.03);
-            color: var(--text-main);
-            border: 1px solid var(--border-glass);
-            backdrop-filter: blur(10px);
-        }
-
-        .btn-outline:hover {
-            border-color: var(--neon-blue);
-            background: rgba(0, 240, 255, 0.1);
-            transform: translateY(-3px);
-        }
-
-        .glass-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-glass);
-            border-radius: 18px;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            padding: 1.85rem;
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .glass-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.08), transparent);
-            transform: skewX(-25deg);
-            transition: left 0.65s ease;
-            pointer-events: none;
-        }
-
-        .glass-card:hover::before {
-            left: 150%;
-        }
-
-        .glass-card:hover {
-            border-color: rgba(0, 255, 136, 0.55);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 26px rgba(0, 240, 255, 0.16);
-        }
-
-        /* =========================================
-           9. JASA & PRICELIST SECTION
-           ========================================= */
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-            gap: 1.65rem;
-        }
-
-        .service-card {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .service-card.featured {
-            border-color: rgba(0, 255, 136, 0.45);
-            box-shadow: 0 0 30px rgba(0, 255, 136, 0.08);
-        }
-
-        .service-top-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .service-badge {
-            display: inline-block;
-            font-family: var(--font-tech);
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--neon-green);
-            background: rgba(0, 255, 136, 0.1);
-            border: 1px solid rgba(0, 255, 136, 0.25);
-            padding: 0.3rem 0.75rem;
-            border-radius: 6px;
-        }
-
-        .popular-tag {
-            font-family: var(--font-tech);
-            font-size: 0.74rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #030509;
-            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
-            padding: 0.25rem 0.65rem;
-            border-radius: 999px;
-        }
-
-        .service-card h3 {
-            font-family: var(--font-display);
-            font-size: 1.25rem;
-            margin-bottom: 0.65rem;
-            color: #fff;
-        }
-
-        .price-box {
-            margin: 1.1rem 0;
-            padding: 1rem;
-            background: rgba(0, 240, 255, 0.05);
-            border: 1px solid rgba(0, 240, 255, 0.18);
-            border-radius: 12px;
-        }
-
-        .price-tier {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.5rem 0;
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-            gap: 0.75rem;
-        }
-
-        .price-tier:last-child {
-            border-bottom: none;
-        }
-
-        .tier-name {
-            font-size: 0.9rem;
-            color: var(--text-main);
-            font-weight: 600;
-        }
-
-        .tier-sub {
-            display: block;
-            font-size: 0.76rem;
-            color: var(--text-muted);
-        }
-
-        .tier-cost {
-            font-family: var(--font-display);
-            font-size: 1.02rem;
-            font-weight: 800;
-            color: var(--neon-green);
-            white-space: nowrap;
-        }
-
-        .service-list {
-            list-style: none;
-            margin: 1rem 0 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.55rem;
-        }
-
-        .service-list li {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .service-list li svg {
-            color: var(--neon-blue);
-            flex-shrink: 0;
-        }
-
-        /* Payment Strip */
-        .payment-strip {
-            margin-top: 2rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1.2rem;
-            padding: 1.35rem 1.8rem;
-            background: linear-gradient(90deg, rgba(0, 240, 255, 0.08), rgba(0, 255, 136, 0.08));
-            border: 1px solid var(--border-glass);
-            border-radius: 14px;
-        }
-
-        .payment-title {
-            font-family: var(--font-display);
-            font-size: 0.95rem;
-            letter-spacing: 1px;
-            color: #fff;
-        }
-
-        .payment-methods {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-
-        .pay-chip {
-            font-family: var(--font-tech);
-            font-weight: 700;
-            font-size: 0.88rem;
-            letter-spacing: 1px;
-            padding: 0.45rem 1.05rem;
-            border-radius: 8px;
-            background: rgba(3, 5, 9, 0.88);
-            border: 1px solid rgba(0, 255, 136, 0.35);
-            color: var(--neon-green);
-            text-transform: uppercase;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .pay-chip:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 14px rgba(0, 255, 136, 0.35);
-        }
-
-        /* =========================================
-           10. JEDAG JEDUG VIDEO SHOWCASE
-           ========================================= */
-        .video-showcase-grid {
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 2rem;
-            align-items: center;
-        }
-
-        .video-frame {
-            position: relative;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 2px solid rgba(0, 240, 255, 0.35);
-            box-shadow: 0 0 35px rgba(0, 240, 255, 0.2);
-            background: #020306;
-            aspect-ratio: 16 / 9;
-        }
-
-        .video-frame video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .beat-visualizer {
-            display: flex;
-            align-items: flex-end;
-            gap: 5px;
-            height: 28px;
-            margin: 1.2rem 0;
-        }
-
-        .beat-bar {
-            width: 5px;
-            background: linear-gradient(to top, var(--neon-blue), var(--neon-green));
-            border-radius: 3px;
-            animation: eqBounce 0.65s infinite alternate ease-in-out;
-        }
-
-        .beat-bar:nth-child(1) { height: 40%; animation-delay: 0.1s; }
-        .beat-bar:nth-child(2) { height: 90%; animation-delay: 0.3s; }
-        .beat-bar:nth-child(3) { height: 60%; animation-delay: 0.5s; }
-        .beat-bar:nth-child(4) { height: 100%; animation-delay: 0.2s; }
-        .beat-bar:nth-child(5) { height: 50%; animation-delay: 0.4s; }
-        .beat-bar:nth-child(6) { height: 85%; animation-delay: 0.15s; }
-        .beat-bar:nth-child(7) { height: 45%; animation-delay: 0.35s; }
-
-        @keyframes eqBounce {
-            0% { transform: scaleY(0.3); }
-            100% { transform: scaleY(1); }
-        }
-
-        /* =========================================
-           11. APPAREL / KAOS & HOODIE GALLERY
-           ========================================= */
-        .design-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .design-card {
-            padding: 0;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .design-img-wrap {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 4 / 5;
-            overflow: hidden;
-            background: #080c14;
-        }
-
-        .design-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .design-card:hover .design-img-wrap img {
-            transform: scale(1.08);
-        }
-
-        .design-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(3, 5, 9, 0.94) 0%, transparent 55%);
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            padding: 1.25rem;
-        }
-
-        .design-num {
-            font-family: var(--font-tech);
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--neon-green);
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .design-title {
-            font-family: var(--font-display);
-            font-size: 1rem;
-            color: #fff;
-            margin-top: 0.2rem;
-        }
-
-        /* Lightbox Modal */
-        .lightbox {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 4, 8, 0.92);
-            backdrop-filter: blur(12px);
-            z-index: 9000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
-
-        .lightbox.open {
-            display: flex;
-        }
-
-        .lightbox-content {
-            position: relative;
-            max-width: 540px;
-            width: 100%;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid var(--neon-blue);
-            box-shadow: 0 0 40px rgba(0, 240, 255, 0.3);
-            animation: zoomInModal 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes zoomInModal {
-            from { transform: scale(0.88); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .lightbox-content img {
-            width: 100%;
-            display: block;
-        }
-
-        .lightbox-close {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: rgba(3, 5, 9, 0.88);
-            border: 1px solid var(--neon-green);
-            color: #fff;
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-        }
-
-        /* =========================================
-           12. CONTACT FORMAT ONLY (NO NUMBER SHOWN)
-           ========================================= */
-        .contact-grid {
-            display: grid;
-            grid-template-columns: 1fr 1.15fr;
-            gap: 2rem;
-            align-items: center;
-        }
-
-        .contact-note-card {
-            background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), rgba(0, 255, 136, 0.08));
-            border: 1px solid rgba(0, 240, 255, 0.25);
-            border-radius: 16px;
-            padding: 1.5rem;
-            margin-top: 1.3rem;
-        }
-
-        .contact-form {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .input-group label {
-            display: block;
-            font-family: var(--font-tech);
-            font-size: 0.82rem;
-            color: var(--neon-blue);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 0.35rem;
-        }
-
-        .input-group input,
-        .input-group select,
-        .input-group textarea {
-            width: 100%;
-            background: rgba(3, 5, 9, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 10px;
-            padding: 0.85rem 1rem;
-            color: #fff;
-            font-family: var(--font-body);
-            font-size: 0.94rem;
-            outline: none;
-            transition: border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .input-group input:focus,
-        .input-group select:focus,
-        .input-group textarea:focus {
-            border-color: var(--neon-green);
-            box-shadow: 0 0 14px rgba(0, 255, 136, 0.22);
-        }
-
-        .inline-feedback {
-            font-family: var(--font-tech);
-            font-size: 0.88rem;
-            padding: 0.7rem 1rem;
-            border-radius: 8px;
-            display: none;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .inline-feedback.error {
-            display: flex;
-            background: rgba(255, 59, 92, 0.12);
-            border: 1px solid rgba(255, 59, 92, 0.45);
-            color: #ff758f;
-        }
-
-        .inline-feedback.success {
-            display: flex;
-            background: rgba(0, 255, 136, 0.12);
-            border: 1px solid rgba(0, 255, 136, 0.45);
-            color: var(--neon-green);
-        }
-
-        /* =========================================
-           13. BOTTOM-RIGHT PLAY / OFF MUSIC BUTTON
-           ========================================= */
-        .music-toggle-btn {
-            position: fixed;
-            bottom: 1.4rem;
-            right: 1.4rem;
-            z-index: 950;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.6rem;
-            padding: 0.82rem 1.25rem;
-            border-radius: 999px;
-            background: rgba(8, 12, 22, 0.92);
-            border: 1px solid var(--neon-blue);
-            color: #fff;
-            font-family: var(--font-tech);
-            font-weight: 700;
-            font-size: 0.86rem;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-            cursor: pointer;
-            backdrop-filter: blur(14px);
-            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 240, 255, 0.25);
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .music-toggle-btn:hover {
-            transform: translateY(-3px);
-            border-color: var(--neon-green);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 255, 136, 0.38);
-        }
-
-        .music-toggle-btn.playing {
-            border-color: var(--neon-green);
-            color: var(--neon-green);
-        }
-
-        .music-pulse {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: var(--text-muted);
-        }
-
-        .music-toggle-btn.playing .music-pulse {
-            background: var(--neon-green);
-            box-shadow: 0 0 10px var(--neon-green);
-            animation: pulseDot 1.2s infinite;
-        }
-
-        footer {
-            margin-top: 3rem;
-            padding: 2.2rem 1.5rem 5rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.88rem;
-        }
-
-        footer span {
-            color: var(--neon-blue);
-            font-family: var(--font-display);
-            font-weight: 700;
-        }
-
-        @media (max-width: 900px) {
-            .hero {
-                grid-template-columns: 1fr;
-                padding-top: 1.5rem;
-            }
-
-            .identity-card {
-                max-width: 420px;
-                margin: 0 auto;
-                width: 100%;
-            }
-        }
-
-        @media (max-width: 860px) {
-            .nav-links {
-                position: fixed;
-                top: 64px;
-                left: 0;
-                width: 100%;
-                background: rgba(3, 5, 9, 0.97);
-                backdrop-filter: blur(18px);
-                flex-direction: column;
-                padding: 1.5rem;
-                gap: 1.2rem;
-                border-bottom: 1px solid var(--border-glass);
-                transform: translateY(-160%);
-                transition: transform 0.3s ease;
-            }
-
-            .nav-links.open {
-                transform: translateY(0);
-            }
-
-            .menu-toggle {
-                display: block;
-            }
-
-            .video-showcase-grid,
-            .contact-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hero-metrics {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>chrizyy — Jasa Design (Poster, Logo, Bendera, Banner) &amp; Edit Video</title>
+
+  <!-- Font Azonix -->
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/azonix" />
+
+  <style>
+    /* =====================================================================
+       FONT AZONIX SAJA (https://fonts.cdnfonts.com/css/azonix)
+       ===================================================================== */
+    :root {
+      --font-azonix: 'Azonix', sans-serif;
+      --bg-abyss: #040711;
+      --bg-midnight: #070e21;
+      --bg-card: rgba(11, 22, 51, 0.78);
+      --border-subtle: rgba(56, 189, 248, 0.2);
+      --border-glow: rgba(34, 211, 238, 0.65);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #22d3ee;
+      --sky: #38bdf8;
+      --blue: #2563eb;
+      --indigo: #818cf8;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: var(--font-azonix);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-abyss);
+      color: var(--text-main);
+      overflow-x: hidden;
+      font-family: var(--font-azonix);
+    }
+
+    body {
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    .font-azonix-italic {
+      font-family: var(--font-azonix);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    ::selection {
+      background: rgba(34, 211, 238, 0.28);
+      color: #a5f3fc;
+    }
+
+    /* Fluid Typography */
+    .hero-fluid-title {
+      font-family: var(--font-azonix);
+      font-style: italic;
+      font-size: clamp(1.45rem, 4.1vw, 2.95rem);
+      line-height: 1.2;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .section-fluid-title {
+      font-family: var(--font-azonix);
+      font-style: italic;
+      font-size: clamp(1.2rem, 2.9vw, 2.1rem);
+      line-height: 1.25;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    /* Keyframes Animasi Lengkap */
+    @keyframes rgbShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(8px); }
+    }
+
+    @keyframes gridScan {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(64px); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(250%) skewX(-22deg); }
+    }
+
+    @keyframes orbitPulse {
+      0%, 100% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    @keyframes pingDot {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      75%, 100% { transform: scale(2.15); opacity: 0; }
+    }
+
+    @keyframes beamSweep {
+      0% { transform: translateX(-120%); opacity: 0; }
+      35% { opacity: 0.55; }
+      100% { transform: translateX(220%); opacity: 0; }
+    }
+
+    @keyframes toastProgress {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    /* RGB Glow & Glass Surfaces */
+    .rgb-border-box {
+      position: relative;
+      border-radius: 1.25rem;
+      background: linear-gradient(120deg, #00f0ff, #2563eb, #818cf8, #06b6d4, #00f0ff);
+      background-size: 320% 320%;
+      animation: rgbShift 5.2s ease infinite;
+      padding: 1.5px;
+      box-shadow: 0 18px 46px -14px rgba(2, 132, 199, 0.36);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .rgb-border-box:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 54px -12px rgba(34, 211, 238, 0.32),
+                  0 0 30px -6px rgba(129, 140, 248, 0.28);
+    }
+
+    .rgb-border-inner {
+      position: relative;
+      overflow: hidden;
+      background: rgba(7, 14, 33, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: calc(1.25rem - 1.5px);
+      height: 100%;
+      width: 100%;
+    }
+
+    .glass-panel {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(13, 27, 62, 0.8), rgba(6, 12, 29, 0.92));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 1.5rem;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.38s ease,
+                  box-shadow 0.38s ease;
+    }
+
+    .glass-panel::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.09), transparent);
+      transform: translateX(-140%) skewX(-22deg);
+      pointer-events: none;
+    }
+
+    .glass-panel:hover {
+      transform: translateY(-6px);
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: 0 20px 46px -12px rgba(14, 165, 233, 0.3),
+                  0 0 26px -6px rgba(129, 140, 248, 0.25);
+    }
+
+    .glass-panel:hover::after {
+      animation: shimmerSweep 1.05s ease forwards;
+    }
+
+    .neon-text-rgb {
+      font-family: var(--font-azonix);
+      font-style: italic;
+      background: linear-gradient(90deg, #67e8f9, #38bdf8, #818cf8, #22d3ee, #67e8f9);
+      background-size: 260% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbShift 4.8s linear infinite;
+    }
+
+    .btn-rgb {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: none;
+      border-radius: 0.875rem;
+      font-family: var(--font-azonix);
+      font-style: italic;
+      color: #ffffff;
+      cursor: pointer;
+      text-decoration: none;
+      background: linear-gradient(90deg, #0284c7, #2563eb, #4f46e5, #06b6d4);
+      background-size: 260% 260%;
+      animation: rgbShift 4.8s ease infinite;
+      box-shadow: 0 0 22px rgba(37, 99, 235, 0.45), 0 0 40px rgba(34, 211, 238, 0.18);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .btn-rgb::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      transform: translateX(-140%) skewX(-22deg);
+      transition: transform 0.6s ease;
+      pointer-events: none;
+    }
+
+    .btn-rgb:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.72), 0 12px 28px rgba(37, 99, 235, 0.48);
+    }
+
+    .btn-rgb:hover::before {
+      transform: translateX(240%) skewX(-22deg);
+    }
+
+    .btn-rgb:active {
+      transform: translateY(0px) scale(0.985);
+    }
+
+    .btn-ghost-neon {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: 0.875rem;
+      border: 1px solid rgba(129, 140, 248, 0.44);
+      background: rgba(11, 22, 51, 0.9);
+      color: #c7d2fe;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+
+    .btn-ghost-neon:hover {
+      border-color: #67e8f9;
+      background: rgba(17, 35, 79, 0.96);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Price Box di Dalam Kartu Layanan */
+    .price-box {
+      margin-top: 1.15rem;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      background: rgba(4, 7, 17, 0.84);
+      padding: 0.85rem 0.95rem;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+
+    .price-row + .price-row {
+      margin-top: 0.4rem;
+      padding-top: 0.4rem;
+      border-top: 1px dashed rgba(148, 163, 184, 0.16);
+    }
+
+    .price-label {
+      color: #94a3b8;
+    }
+
+    .price-val-cyan {
+      color: #67e8f9;
+      text-align: right;
+    }
+
+    .price-val-indigo {
+      color: #c7d2fe;
+      text-align: right;
+    }
+
+    /* QRIS All Payment Banner */
+    .qris-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(34, 211, 238, 0.34);
+      background: linear-gradient(125deg, rgba(12, 28, 66, 0.92), rgba(6, 13, 30, 0.96));
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .qris-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      background: rgba(6, 182, 212, 0.15);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: #a5f3fc;
+      text-transform: uppercase;
+    }
+
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.065) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    .cyber-grid-animated {
+      animation: gridScan 8s linear infinite;
+    }
+
+    .light-beam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 26%;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.07), rgba(129, 140, 248, 0.07), transparent);
+      animation: beamSweep 7.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .float-slow {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    .float-reverse {
+      animation: floatReverse 4.8s ease-in-out infinite;
+    }
+
+    .orbit-pulse {
+      animation: orbitPulse 3.2s ease-in-out infinite;
+    }
+
+    /* Layout Structure */
+    .container-max {
+      width: 100%;
+      max-width: 80rem;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .container-narrow {
+      width: 100%;
+      max-width: 56rem;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .container-max, .container-narrow {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container-max, .container-narrow {
+        padding-left: 2rem;
+        padding-right: 2rem;
+      }
+    }
+
+    /* Preloader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #040711;
+      padding: 1.5rem;
+      transition: opacity 0.5s ease-out;
+    }
+
+    #preloader.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-box {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 24rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .loader-emblem-wrap {
+      position: relative;
+      width: 6rem;
+      height: 6rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-emblem-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: 1rem;
+      background: linear-gradient(45deg, #22d3ee, #2563eb, #818cf8);
+      background-size: 250% 250%;
+      animation: rgbShift 3.5s linear infinite;
+      opacity: 0.75;
+      filter: blur(12px);
+    }
+
+    .loader-emblem-card {
+      position: relative;
+      width: 5rem;
+      height: 5rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      background: #070e21;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.65);
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    .loader-track {
+      margin-top: 1.25rem;
+      width: 100%;
+      height: 0.5rem;
+      overflow: hidden;
+      border-radius: 9999px;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      background: #0b1633;
+      padding: 2px;
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #22d3ee, #3b82f6, #818cf8);
+    }
+
+    .loader-meta {
+      margin-top: 0.65rem;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    /* Background Layer */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-blob-1 {
+      position: absolute;
+      left: -6rem;
+      top: 3rem;
+      width: 24rem;
+      height: 24rem;
+      border-radius: 9999px;
+      background: rgba(37, 99, 235, 0.16);
+      filter: blur(130px);
+    }
+
+    .bg-blob-2 {
+      position: absolute;
+      right: -6rem;
+      top: 33%;
+      width: 28rem;
+      height: 28rem;
+      border-radius: 9999px;
+      background: rgba(6, 182, 212, 0.13);
+      filter: blur(140px);
+    }
+
+    .bg-blob-3 {
+      position: absolute;
+      bottom: 0;
+      left: 33%;
+      width: 24rem;
+      height: 24rem;
+      border-radius: 9999px;
+      background: rgba(79, 70, 229, 0.16);
+      filter: blur(130px);
+    }
+
+    /* Navbar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.12);
+      background: rgba(4, 7, 17, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+      gap: 0.75rem;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: #0b1633;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .brand-link:hover .brand-icon {
+      transform: scale(1.06) rotate(-3deg);
+      border-color: #67e8f9;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #67e8f9;
+      transform: translateY(-1px);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .mobile-toggle {
+      display: inline-flex;
+      width: 2.5rem;
+      height: 2.5rem;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      background: rgba(11, 22, 51, 0.85);
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid rgba(34, 211, 238, 0.12);
+      background: rgba(5, 10, 24, 0.96);
+      padding: 1rem;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer a {
+      display: block;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      text-decoration: none;
+    }
+
+    .mobile-drawer a:hover {
+      background: rgba(6, 182, 212, 0.12);
+      color: #67e8f9;
+    }
+
+    @media (min-width: 768px) {
+      .nav-links {
+        display: flex;
+      }
+      .mobile-toggle, .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    /* Main & Sections */
+    .main-content {
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-section-wrap {
+      padding-top: 2.5rem;
+      padding-bottom: 4rem;
+    }
+
+    .section-pad {
+      padding-top: 3.5rem;
+      padding-bottom: 3.5rem;
+    }
+
+    .order-section-pad {
+      padding-top: 2rem;
+      padding-bottom: 5rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+      align-items: center;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        gap: 1rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 3rem;
+      }
+      .hero-col-left {
+        grid-column: span 7 / span 7;
+      }
+      .hero-col-right {
+        grid-column: span 5 / span 5;
+      }
+    }
+
+    /* Badges & Pills */
+    .pill-status {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      background: rgba(11, 22, 51, 0.85);
+      padding: 0.375rem 0.9rem;
+      font-size: 0.68rem;
+      color: #a5f3fc;
+    }
+
+    .dot-live {
+      position: relative;
+      width: 0.625rem;
+      height: 0.625rem;
+      border-radius: 9999px;
+      background: #67e8f9;
+    }
+
+    .dot-live::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #22d3ee;
+      animation: pingDot 1.6s infinite;
+    }
+
+    .mode-chip {
+      border-radius: 9999px;
+      background: rgba(6, 182, 212, 0.16);
+      padding: 0.125rem 0.5rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      color: #67e8f9;
+    }
+
+    /* Highlight Service Rows */
+    .service-row-btn {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(34, 211, 238, 0.16);
+      background: rgba(4, 7, 17, 0.78);
+      padding: 0.875rem;
+      text-align: left;
+      color: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+    }
+
+    .service-row-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(12, 27, 62, 0.95);
+      transform: translateX(4px);
+    }
+
+    .service-icon-box {
+      width: 2.75rem;
+      height: 2.75rem;
+      flex-shrink: 0;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(37, 99, 235, 0.22));
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: #67e8f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      border-radius: 0.75rem;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      background: rgba(11, 22, 51, 0.85);
+      padding: 0.5rem 0.95rem;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #a5f3fc;
+      transform: translateY(-1px);
+    }
+
+    .filter-btn.active {
+      border-color: #22d3ee;
+      background: rgba(6, 182, 212, 0.22);
+      color: #a5f3fc;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+    }
+
+    /* Catalog Cards & Images */
+    .catalog-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      padding: 1.15rem;
+    }
+
+    .catalog-media {
+      position: relative;
+      height: 12.5rem;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 1rem;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      background: #060d20;
+    }
+
+    .catalog-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .catalog-card:hover .catalog-media img {
+      transform: scale(1.06);
+    }
+
+    .catalog-media-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(4, 7, 17, 0.72) 0%, rgba(4, 7, 17, 0.15) 48%, rgba(4, 7, 17, 0.88) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.85rem;
+      pointer-events: none;
+    }
+
+    .catalog-badge {
+      border-radius: 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(4, 7, 17, 0.82);
+      padding: 0.25rem 0.6rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #67e8f9;
+    }
+
+    .catalog-tag {
+      border-radius: 0.5rem;
+      border: 1px solid rgba(34, 211, 238, 0.18);
+      background: rgba(4, 7, 17, 0.85);
+      padding: 0.25rem 0.6rem;
+      font-size: 0.62rem;
+      color: #a5f3fc;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a5f3fc;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      border-radius: 0.875rem;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      background: rgba(4, 7, 17, 0.92);
+      padding: 0.8rem 1rem;
+      font-size: 0.76rem;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s ease;
+    }
+
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: #64748b;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: #22d3ee;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    .wa-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.875rem;
+    }
+
+    @media (min-width: 640px) {
+      .wa-choice-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.82);
+      padding: 1rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-img-box {
+      position: relative;
+      height: 13rem;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 1rem;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      background: #060d20;
+      margin-top: 1.15rem;
+    }
+
+    .modal-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* =====================================================================
+       CUSTOM IN-APP TOAST NOTIFICATION (Pengganti Pop-up Browser)
+       ===================================================================== */
+    #toast-stack {
+      position: fixed;
+      right: max(1rem, var(--safe-right));
+      bottom: max(1rem, var(--safe-bottom));
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      width: min(23.5rem, calc(100vw - 2rem));
+      pointer-events: none;
+    }
+
+    .custom-toast {
+      position: relative;
+      overflow: hidden;
+      pointer-events: auto;
+      border-radius: 1rem;
+      border: 1px solid rgba(34, 211, 238, 0.48);
+      background: linear-gradient(145deg, rgba(9, 19, 43, 0.97), rgba(4, 9, 22, 0.99));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 40px -10px rgba(2, 132, 199, 0.48),
+                  0 0 24px rgba(34, 211, 238, 0.2);
+      padding: 0.875rem 1rem;
+      color: #f8fafc;
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+
+    .custom-toast.show {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .custom-toast.toast-warn {
+      border-color: rgba(251, 113, 133, 0.58);
+      box-shadow: 0 18px 40px -10px rgba(225, 29, 72, 0.38);
+    }
+
+    .custom-toast-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, #22d3ee, #3b82f6, #818cf8);
+      animation: toastProgress 3s linear forwards;
+    }
+
+    .custom-toast.toast-warn .custom-toast-bar {
+      background: linear-gradient(90deg, #fb7185, #f43f5e);
+    }
+
+    /* Footer */
+    .site-footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid rgba(34, 211, 238, 0.12);
+      background: rgba(4, 7, 17, 0.92);
+      padding-top: 2rem;
+      padding-bottom: calc(2rem + var(--safe-bottom));
+    }
+
+    /* =====================================================================
+       AUTO-ROTATE & MULTI-ASPECT RATIO ADAPTATION (9:16 HP, Landscape, Wide)
+       ===================================================================== */
+    @media (max-aspect-ratio: 3/4) {
+      .hero-section-wrap {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+      }
+      .catalog-media {
+        height: 13.5rem;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .hero-section-wrap {
+        padding-top: 1.25rem;
+        padding-bottom: 1.75rem;
+      }
+      .hero-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
+      .hero-col-left {
+        grid-column: span 7 / span 7;
+      }
+      .hero-col-right {
+        grid-column: span 5 / span 5;
+      }
+      .loader-emblem-wrap {
+        margin-bottom: 0.75rem;
+        transform: scale(0.82);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040711;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #0284c7, #4f46e5);
+      border-radius: 9999px;
+    }
+  </style>
 </head>
 <body>
 
-    <!-- BACKGROUND AUDIO ELEMENT (tanpa crossOrigin agar tidak memicu blokir CORS pada Web Audio) -->
-    <audio id="bgMusic" src="https://cool-azure-aplewcgw.edgeone.dev" loop autoplay preload="auto"></audio>
-
-    <!-- LOADING SCREEN -->
-    <div id="preloader">
-        <div class="loader-orbit">
-            <div class="loader-circle"></div>
-            <div class="loader-brand">RY<span>ZEN</span></div>
-        </div>
-        <div class="loader-label">Loading Portfolio...</div>
+  <!-- =====================================================================
+       LOADING SCREEN (Durasi 3 Detik + Logo Awalan C)
+       ===================================================================== -->
+  <div id="preloader" role="status" aria-live="polite">
+    <div class="bg-layer">
+      <div class="orbit-pulse" style="position:absolute;left:50%;top:50%;width:20rem;height:20rem;transform:translate(-50%,-50%);border-radius:9999px;background:rgba(6,182,212,0.16);filter:blur(110px);"></div>
+      <div style="position:absolute;left:33%;top:33%;width:16rem;height:16rem;transform:translate(-50%,-50%);border-radius:9999px;background:rgba(79,70,229,0.22);filter:blur(120px);"></div>
     </div>
 
-    <!-- TOP SCROLL BAR -->
-    <div class="scroll-progress" id="scrollProgress"></div>
+    <div class="loader-box">
+      <div class="loader-emblem-wrap">
+        <div class="loader-emblem-glow"></div>
+        <div class="loader-emblem-card">
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <polygon
+              points="24,4 43,15 43,33 24,44 5,33 5,15"
+              stroke="url(#loaderGradC)"
+              stroke-width="2.5"
+              fill="rgba(14, 165, 233, 0.08)"
+            />
+            <path
+              d="M32 16.5A11 11 0 1 0 32 31.5"
+              stroke="#67e8f9"
+              stroke-width="3.6"
+              stroke-linecap="round"
+            />
+            <circle cx="32.5" cy="15.5" r="2.2" fill="#818cf8" />
+            <defs>
+              <linearGradient id="loaderGradC" x1="5" y1="4" x2="43" y2="44" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22d3ee" />
+                <stop offset="0.5" stop-color="#3b82f6" />
+                <stop offset="1" stop-color="#a855f7" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
 
-    <!-- BACKGROUND EFFECTS -->
-    <canvas id="particleCanvas"></canvas>
-    <div class="bg-grid"></div>
-    <div class="cursor-glow" id="cursorGlow"></div>
-    <div class="ambient-orb orb-1"></div>
-    <div class="ambient-orb orb-2"></div>
+      <p class="font-azonix-italic neon-text-rgb" style="margin:0;font-size:1.15rem;letter-spacing:0.18em;">
+        chrizyy
+      </p>
+      <p id="loader-status" class="font-azonix-italic" style="margin:0.45rem 0 0;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.14em;color:rgba(165,243,252,0.78);">
+        Menginisialisasi Studio...
+      </p>
 
-    <!-- HEADER NAVIGATION -->
-    <header id="navbar">
-        <div class="nav-container">
-            <a href="#home" class="brand-logo">RY<span>ZEN</span></a>
-            <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                    <line x1="3" y1="6" x2="21" y2="6"></line>
-                    <line x1="3" y1="12" x2="21" y2="12"></line>
-                    <line x1="3" y1="18" x2="21" y2="18"></line>
-                </svg>
-            </button>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="#home" class="active-link">Home</a></li>
-                <li><a href="#visualizer">Visualizer</a></li>
-                <li><a href="#services">Jasa & Harga</a></li>
-                <li><a href="#video">Jedag Jedug</a></li>
-                <li><a href="#designs">Design Kaos & Hoodie</a></li>
-                <li><a href="#contact">Format Order</a></li>
+      <div class="loader-track">
+        <div id="loader-bar" class="loader-fill"></div>
+      </div>
+
+      <div class="loader-meta">
+        <span>CHRIZYY STUDIO</span>
+        <span id="loader-percent" class="font-azonix-italic" style="color:#67e8f9;">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       INTERACTIVE BACKGROUND LAYER
+       ===================================================================== -->
+  <div class="bg-layer">
+    <div class="cyber-grid cyber-grid-animated" style="position:absolute;inset:-4rem;opacity:0.6;"></div>
+    <div class="light-beam"></div>
+    <div class="bg-blob-1 orbit-pulse"></div>
+    <div class="bg-blob-2"></div>
+    <div class="bg-blob-3 orbit-pulse"></div>
+    <canvas id="particle-canvas" style="width:100%;height:100%;opacity:0.82;"></canvas>
+  </div>
+
+  <!-- =====================================================================
+       NAVIGATION BAR
+       ===================================================================== -->
+  <header id="navbar" class="site-header">
+    <div class="container-max nav-inner">
+      <a href="#" class="brand-link">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="url(#navGradC)" stroke-width="2.2" />
+            <path d="M21.5 11.5A7.5 7.5 0 1 0 21.5 20.5" stroke="#67e8f9" stroke-width="2.8" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="navGradC" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22d3ee" />
+                <stop offset="1" stop-color="#818cf8" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <span class="font-azonix-italic" style="display:block;font-size:0.88rem;letter-spacing:0.12em;color:#ffffff;">
+            chrizy<span style="color:#22d3ee;">y</span>
+          </span>
+          <span style="display:block;font-size:0.58rem;letter-spacing:0.08em;color:#94a3b8;">
+            DESIGN &amp; VIDEO STUDIO
+          </span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="#layanan">Layanan &amp; Harga</a>
+        <a href="#portofolio">Katalog</a>
+        <a href="#alur-order">Cara Order</a>
+        <a href="#form-order">Form Order</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          onclick="openOrderForm()"
+          class="btn-rgb"
+          style="padding:0.6rem 0.95rem;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.06em;"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>Order Jasa</span>
+        </button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Buka Menu Navigasi"
+          aria-expanded="false"
+          class="mobile-toggle"
+        >
+          <svg id="menu-icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg id="menu-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="mobile-drawer">
+      <div style="display:flex;flex-direction:column;gap:0.35rem;">
+        <a href="#layanan" class="mobile-nav-link">Layanan &amp; List Harga</a>
+        <a href="#portofolio" class="mobile-nav-link">Katalog &amp; Galeri Karya</a>
+        <a href="#alur-order" class="mobile-nav-link">Alur Pengerjaan</a>
+        <a href="#form-order" class="mobile-nav-link">Form Pemesanan WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT
+       ===================================================================== -->
+  <main class="main-content">
+
+    <!-- HERO SECTION -->
+    <section class="container-max hero-section-wrap">
+      <div class="hero-grid">
+        <div class="hero-col-left">
+          <div class="pill-status">
+            <span class="dot-live"></span>
+            <span>OPEN ORDER • QRIS ALL PAYMENT</span>
+            <span id="screen-mode-badge" class="mode-chip">AUTO VIEW</span>
+          </div>
+
+          <h1 class="hero-fluid-title" style="margin-top:1.35rem;">
+            Jasa Design Lengkap &amp; <br />
+            <span class="neon-text-rgb">Edit Video Berkelas</span>
+          </h1>
+
+          <p style="margin-top:1.1rem;max-width:42rem;font-size:0.82rem;line-height:1.75;color:#cbd5e1;">
+            Melayani pembuatan <strong style="color:#67e8f9;">Poster, Logo, Bendera, Banner, dan lainnya</strong>,
+            <strong style="color:#7dd3fc;">Jasa Edit Video Film Pendek</strong>, serta
+            <strong style="color:#a5b4fc;">Jasa Edit Jedag Jedug</strong> memakai
+            <strong style="color:#a5f3fc;">Alight Motion Premium</strong> — pembayaran praktis via <strong style="color:#67e8f9;">QRIS All Payment</strong>.
+          </p>
+
+          <div style="margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:0.85rem;">
+            <a href="#layanan" class="btn-rgb" style="padding:0.9rem 1.45rem;font-size:0.78rem;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Cek Harga &amp; Pilih Layanan</span>
+            </a>
+
+            <a href="#portofolio" class="btn-ghost-neon" style="padding:0.9rem 1.4rem;font-size:0.78rem;">
+              <span>Lihat Katalog Karya</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="stats-grid">
+            <div class="glass-panel float-reverse" style="padding:0.9rem;">
+              <div class="font-azonix-italic" style="font-size:0.88rem;color:#67e8f9;">RP 50K – 200K</div>
+              <div style="margin-top:0.25rem;font-size:0.65rem;color:#94a3b8;">Design Poster, Logo, Dll</div>
+            </div>
+            <div class="glass-panel float-slow" style="padding:0.9rem;">
+              <div class="font-azonix-italic" style="font-size:0.88rem;color:#7dd3fc;">RP 50K / MNT</div>
+              <div style="margin-top:0.25rem;font-size:0.65rem;color:#94a3b8;">Film / Video Pendek</div>
+            </div>
+            <div class="glass-panel float-reverse" style="padding:0.9rem;">
+              <div class="font-azonix-italic" style="font-size:0.88rem;color:#a5b4fc;">QRIS ALL PAY</div>
+              <div style="margin-top:0.25rem;font-size:0.65rem;color:#94a3b8;">JJ 5K–10K • Max 15K</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-col-right">
+          <div class="rgb-border-box float-slow">
+            <div class="rgb-border-inner" style="padding:1.35rem;">
+              <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(34,211,238,0.16);padding-bottom:1rem;">
+                <div>
+                  <span class="font-azonix-italic" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.14em;color:#22d3ee;">
+                    Studio Highlights
+                  </span>
+                  <h2 class="font-azonix-italic" style="margin:0.25rem 0 0;font-size:0.98rem;color:#ffffff;">
+                    Layanan Utama chrizyy
+                  </h2>
+                </div>
+                <span class="font-azonix-italic" style="border-radius:0.5rem;border:1px solid rgba(34,211,238,0.32);background:rgba(6,182,212,0.12);padding:0.25rem 0.65rem;font-size:0.65rem;text-transform:uppercase;color:#a5f3fc;">
+                  QRIS All Pay
+                </span>
+              </div>
+
+              <div style="margin-top:1.15rem;display:flex;flex-direction:column;gap:0.75rem;">
+                <button
+                  type="button"
+                  onclick="selectServiceAndScroll('Jasa Design (Poster, Logo, Bendera, Banner, dll)')"
+                  class="service-row-btn"
+                >
+                  <div style="display:flex;align-items:center;gap:0.85rem;">
+                    <div class="service-icon-box">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div style="font-size:0.78rem;color:#ffffff;">Jasa Design Custom</div>
+                      <div style="font-size:0.66rem;color:#67e8f9;margin-top:0.15rem;">Start Rp 50.000 — Max Rp 200.000</div>
+                    </div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="selectServiceAndScroll('Jasa Edit Video Film Pendek')"
+                  class="service-row-btn"
+                >
+                  <div style="display:flex;align-items:center;gap:0.85rem;">
+                    <div class="service-icon-box" style="color:#7dd3fc;">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div style="font-size:0.78rem;color:#ffffff;">Jasa Edit Video Film Pendek</div>
+                      <div style="font-size:0.66rem;color:#7dd3fc;margin-top:0.15rem;">Start Rp 50.000 / menit (sesuai durasi)</div>
+                    </div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="selectServiceAndScroll('Jasa Edit Jedag Jedug (Alight Motion Premium)')"
+                  class="service-row-btn"
+                >
+                  <div style="display:flex;align-items:center;gap:0.85rem;">
+                    <div class="service-icon-box" style="color:#a5b4fc;">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div style="font-size:0.78rem;color:#ffffff;">Jasa Edit Jedag Jedug</div>
+                      <div style="font-size:0.66rem;color:#c7d2fe;margin-top:0.15rem;">Rp 5.000–10.000 (JJ HD) • Max 15K (MC/3D)</div>
+                    </div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <div style="margin-top:1rem;border-radius:0.9rem;border:1px solid rgba(34,211,238,0.16);background:rgba(4,7,17,0.85);padding:0.85rem;font-size:0.68rem;line-height:1.55;color:#cbd5e1;">
+                Pembayaran support <strong style="color:#67e8f9;">QRIS All Payment</strong>. Cek harga di bawah lalu kirim pesanan ke <strong style="color:#67e8f9;">WhatsApp Kiri</strong> atau <strong style="color:#a5b4fc;">WhatsApp Kanan</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES & PRICE LIST SECTION (SEBELUM ORDER & SEBELUM ISI FORMAT) -->
+    <section id="layanan" class="container-max section-pad">
+      <div class="reveal-item" style="max-width:44rem;margin:0 auto;text-align:center;">
+        <span class="font-azonix-italic" style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.18em;color:#22d3ee;">
+          Daftar Harga &amp; Layanan
+        </span>
+        <h2 class="section-fluid-title" style="margin-top:0.45rem;">
+          Pilih Layanan Sesuai Kebutuhanmu
+        </h2>
+        <p style="margin-top:0.7rem;font-size:0.78rem;line-height:1.7;color:#cbd5e1;">
+          Lihat rincian harga terlebih dahulu sebelum mengisi format order. Pembayaran menggunakan <strong style="color:#67e8f9;">QRIS All Payment</strong>.
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-top:2.75rem;">
+        <!-- 1. Jasa Design -->
+        <article class="reveal-item glass-panel" style="padding:1.6rem;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+              <span class="font-azonix-italic" style="border-radius:0.75rem;border:1px solid rgba(34,211,238,0.3);background:rgba(6,182,212,0.12);padding:0.28rem 0.75rem;font-size:0.66rem;text-transform:uppercase;letter-spacing:0.06em;color:#67e8f9;">
+                01 • Jasa Design
+              </span>
+              <span class="font-azonix-italic" style="font-size:0.7rem;color:#a5f3fc;">QRIS All Pay</span>
+            </div>
+
+            <h3 class="font-azonix-italic" style="margin:1.2rem 0 0.55rem;font-size:1.02rem;line-height:1.35;color:#ffffff;">
+              Poster, Logo, Bendera, Banner &amp; Lainnya
+            </h3>
+            <p style="margin:0;font-size:0.75rem;line-height:1.7;color:#cbd5e1;">
+              Pembuatan desain grafis untuk kebutuhan event, komunitas, tim, brand/jualan, bendera, spanduk/banner, hingga kebutuhan desain custom lainnya.
+            </p>
+
+            <!-- List Harga Jasa Design -->
+            <div class="price-box">
+              <div class="price-row">
+                <span class="price-label">Start Harga</span>
+                <span class="price-val-cyan">Rp 50.000</span>
+              </div>
+              <div class="price-row">
+                <span class="price-label">Max Harga</span>
+                <span class="price-val-cyan">Rp 200.000</span>
+              </div>
+            </div>
+
+            <ul style="list-style:none;padding:0;margin:1.1rem 0 0;display:flex;flex-direction:column;gap:0.55rem;font-size:0.74rem;color:#cbd5e1;">
+              <li style="display:flex;align-items:center;gap:0.6rem;">
+                <span style="color:#22d3ee;">✓</span>
+                <span>Poster event, promosi, &amp; publikasi sosmed</span>
+              </li>
+              <li style="display:flex;align-items:center;gap:0.6rem;">
+                <span style="color:#22d3ee;">✓</span>
+                <span>Logo brand, tim, store, &amp; monogram custom</span>
+              </li>
+              <li style="display:flex;align-items:center;gap:0.6rem;">
+                <span style="color:#22d3ee;">✓</span>
+                <span>Desain bendera, banner, &amp; kebutuhan lainnya</span>
+              </li>
             </ul>
-        </div>
-    </header>
+          </div>
 
-    <!-- RUNNING MARQUEE BANNER -->
-    <div class="marquee-strip" aria-hidden="true">
-        <div class="marquee-track">
-            <span class="marquee-item"><span class="marquee-dot"></span> Website + Design (.biz.id / .my.id / .web.id) Rp21.000</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Website Saja Rp15.000 | Netlify & Vercel Rp10.000</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Jasa Pembuatan Aplikasi Rp15.000</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Jasa Design Kaos, Logo & Grafis Mulai Rp1.500</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Pembayaran: Cash, Dana, Gopay, QRIS</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Website + Design (.biz.id / .my.id / .web.id) Rp21.000</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Website Saja Rp15.000 | Netlify & Vercel Rp10.000</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Jasa Pembuatan Aplikasi Rp15.000</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Jasa Design Kaos, Logo & Grafis Mulai Rp1.500</span>
-            <span class="marquee-item"><span class="marquee-dot"></span> Pembayaran: Cash, Dana, Gopay, QRIS</span>
-        </div>
-    </div>
+          <button
+            type="button"
+            onclick="selectServiceAndScroll('Jasa Design (Poster, Logo, Bendera, Banner, dll)')"
+            class="btn-ghost-neon"
+            style="margin-top:1.65rem;width:100%;padding:0.85rem 1rem;font-size:0.76rem;border-color:rgba(34,211,238,0.38);color:#a5f3fc;"
+          >
+            <span>Pesan Jasa Design</span>
+            <span>→</span>
+          </button>
+        </article>
 
-    <main>
-        <!-- HERO LANDING PAGE SECTION -->
-        <section id="home" class="hero">
+        <!-- 2. Film Pendek -->
+        <article class="reveal-item rgb-border-box">
+          <div class="rgb-border-inner" style="padding:1.6rem;display:flex;flex-direction:column;justify-content:space-between;">
             <div>
-                <div class="status-badge reveal">
-                    <span class="status-dot"></span>
-                    VINT'GS PROJECT • OPEN ORDER
-                </div>
-                <h1 class="reveal reveal-delay-1">
-                    CREATIVE STUDIO<br>
-                    BY <span class="glitch-text">RYZEN DEV</span>
-                </h1>
-                <div class="typing-wrapper reveal reveal-delay-2">
-                    <span>&gt;</span>
-                    <span id="typingText"></span>
-                    <span class="cursor-blink"></span>
-                </div>
-                <p class="hero-desc reveal reveal-delay-2">
-                    Menyediakan jasa pembuatan Website (.biz.id, .my.id, .web.id, Netlify & Vercel), jasa pembuatan Aplikasi Rp15.000, serta jasa Design Kaos, Logo & Grafis mulai dari Rp1.500.
-                </p>
-                <div class="hero-actions reveal reveal-delay-3">
-                    <a href="#services" class="btn btn-primary">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                            <line x1="8" y1="21" x2="16" y2="21"></line>
-                            <line x1="12" y1="17" x2="12" y2="21"></line>
-                        </svg>
-                        Lihat Daftar Harga
-                    </a>
-                    <a href="#contact" class="btn btn-outline">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                        </svg>
-                        Isi Format Order
-                    </a>
-                </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+                <span class="font-azonix-italic" style="border-radius:0.75rem;border:1px solid rgba(56,189,248,0.35);background:rgba(56,189,248,0.14);padding:0.28rem 0.75rem;font-size:0.66rem;text-transform:uppercase;letter-spacing:0.06em;color:#7dd3fc;">
+                  02 • Film Pendek
+                </span>
+                <span class="font-azonix-italic" style="font-size:0.7rem;color:#67e8f9;">QRIS All Pay</span>
+              </div>
 
-                <div class="hero-metrics reveal reveal-delay-3">
-                    <div class="metric-box">
-                        <div class="metric-val">Rp1.500</div>
-                        <div class="metric-lbl">Start Design</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-val">Rp15.000</div>
-                        <div class="metric-lbl">App & Web</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-val">4 Metode</div>
-                        <div class="metric-lbl">Pembayaran</div>
-                    </div>
+              <h3 class="font-azonix-italic" style="margin:1.2rem 0 0.55rem;font-size:1.02rem;line-height:1.35;color:#ffffff;">
+                Jasa Edit Video Film Pendek
+              </h3>
+              <p style="margin:0;font-size:0.75rem;line-height:1.7;color:#cbd5e1;">
+                Penyusunan alur cerita (cut &amp; pacing), color grading sinematik, mixing audio/SFX, serta subtitle atau title card rapi.
+              </p>
+
+              <!-- List Harga Film Pendek -->
+              <div class="price-box">
+                <div class="price-row">
+                  <span class="price-label">Start Harga</span>
+                  <span class="price-val-cyan">Rp 50.000 / menit</span>
                 </div>
+                <div class="price-row">
+                  <span class="price-label">Ketentuan</span>
+                  <span class="price-val-indigo">Tergantung durasi video</span>
+                </div>
+              </div>
+
+              <ul style="list-style:none;padding:0;margin:1.1rem 0 0;display:flex;flex-direction:column;gap:0.55rem;font-size:0.74rem;color:#cbd5e1;">
+                <li style="display:flex;align-items:center;gap:0.6rem;">
+                  <span style="color:#22d3ee;">✓</span>
+                  <span>Story pacing &amp; transisi adegan emosional</span>
+                </li>
+                <li style="display:flex;align-items:center;gap:0.6rem;">
+                  <span style="color:#22d3ee;">✓</span>
+                  <span>Color grading &amp; sound design/ambience</span>
+                </li>
+                <li style="display:flex;align-items:center;gap:0.6rem;">
+                  <span style="color:#22d3ee;">✓</span>
+                  <span>Ekspor Full HD 1080p / 4K MP4 siap tayang</span>
+                </li>
+              </ul>
             </div>
 
-            <!-- IDENTITY PROFILE CARD -->
-            <aside class="identity-card tilt-card reveal reveal-delay-2">
-                <div class="identity-photo-wrap" onclick="openLightbox('https://sanimgcdn.com/u/bc1fbb7793ad88bc65f13dbe9f2f2b7c.jpg', 'Identitas Ryzen')">
-                    <img src="https://sanimgcdn.com/u/bc1fbb7793ad88bc65f13dbe9f2f2b7c.jpg" alt="Foto Identitas Ryzen">
-                </div>
-                <div class="identity-meta">
-                    <div class="identity-top">
-                        <div class="identity-name">RYZEN</div>
-                        <span class="identity-tag">VINT'GS DEV</span>
-                    </div>
-                    <p class="identity-bio">
-                        Seorang programmer pemula, Designer dan Editor pemula, yang berusaha menjual jasa nya,untuk membantu ekonomi keluarga dan pembayaran spp pondok</p>
-                </div>
-            </aside>
-        </section>
-
-        <!-- AUDIO VISUALIZER SECTION -->
-        <section id="visualizer">
-            <div class="section-header reveal">
-                <span class="section-tag">// AUDIO SPECTRUM</span>
-                <h2 class="section-title">Sound Visualizer</h2>
-            </div>
-
-            <div class="visualizer-panel reveal">
-                <div class="visualizer-header">
-                    <div class="visualizer-title">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--neon-blue)" stroke-width="2.2">
-                            <path d="M9 18V5l12-2v13"></path>
-                            <circle cx="6" cy="18" r="3"></circle>
-                            <circle cx="18" cy="16" r="3"></circle>
-                        </svg>
-                        RYZEN STUDIO SOUNDTRACK
-                    </div>
-                    <span id="musicStatusBadge" class="eq-badge">AUTOPLAY ACTIVE</span>
-                </div>
-
-                <canvas id="visualizerCanvas"></canvas>
-
-                <div class="visualizer-footer">
-                    <span id="musicHintText">Lagu diputar otomatis saat halaman dibuka. Gunakan tombol pojok kanan bawah untuk Play / Off.</span>
-                    <span>LOOP • STEREO</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- JASA & PRICELIST SECTION -->
-        <section id="services">
-            <div class="section-header reveal">
-                <span class="section-tag">// 01. SERVICES & PRICING</span>
-                <h2 class="section-title">Layanan & Daftar Harga</h2>
-            </div>
-
-            <div class="services-grid">
-                <!-- Jasa Website -->
-                <article class="glass-card service-card featured tilt-card reveal">
-                    <div>
-                        <div class="service-top-row">
-                            <span class="service-badge">Web Development</span>
-                            <span class="popular-tag">Best Seller</span>
-                        </div>
-                        <h3>Jasa Pembuatan Website</h3>
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">
-                            Tersedia paket domain .biz.id, .my.id, .web.id maupun deploy Netlify & Vercel.
-                        </p>
-
-                        <div class="price-box">
-                            <div class="price-tier">
-                                <div>
-                                    <span class="tier-name">Website + Design</span>
-                                    <span class="tier-sub">Domain .biz.id / .my.id / .web.id</span>
-                                </div>
-                                <span class="tier-cost">Rp21.000</span>
-                            </div>
-                            <div class="price-tier">
-                                <div>
-                                    <span class="tier-name">Website Saja (Tanpa Design)</span>
-                                    <span class="tier-sub">.biz.id / .my.id / .web.id / Netlify / Vercel</span>
-                                </div>
-                                <span class="tier-cost">Rp15.000</span>
-                            </div>
-                            <div class="price-tier">
-                                <div>
-                                    <span class="tier-name">Paket Basic Netlify / Vercel</span>
-                                    <span class="tier-sub">Khusus deploy Netlify & Vercel</span>
-                                </div>
-                                <span class="tier-cost">Rp10.000</span>
-                            </div>
-                        </div>
-
-                        <ul class="service-list">
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Tampilan Responsif & Animasi Modern
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Pilihan Domain .biz.id, .my.id & .web.id
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Pengerjaan Cepat & Siap Online
-                            </li>
-                        </ul>
-                    </div>
-                    <a href="#contact" class="btn btn-primary" style="width: 100%;" onclick="selectService('Website + Design (.biz.id / .my.id / .web.id) - Rp21.000')">
-                        Pesan Website
-                    </a>
-                </article>
-
-                <!-- Jasa Aplikasi -->
-                <article class="glass-card service-card tilt-card reveal reveal-delay-1">
-                    <div>
-                        <div class="service-top-row">
-                            <span class="service-badge">App Development</span>
-                        </div>
-                        <h3>Jasa Pembuatan Aplikasi</h3>
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">
-                            Pembuatan aplikasi kustom ringan, tools, atau aplikasi mobile sesuai kebutuhan kamu.
-                        </p>
-
-                        <div class="price-box">
-                            <div class="price-tier">
-                                <div>
-                                    <span class="tier-name">Paket Pembuatan Aplikasi</span>
-                                    <span class="tier-sub">Harga standar per aplikasi</span>
-                                </div>
-                                <span class="tier-cost">Rp15.000</span>
-                            </div>
-                        </div>
-
-                        <ul class="service-list">
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Antarmuka Bersih & Mudah Dioperasikan
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Cocok untuk Kebutuhan Harian & Proyek
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Siap Dikirim & Dibantu Setup
-                            </li>
-                        </ul>
-                    </div>
-                    <a href="#contact" class="btn btn-outline" style="width: 100%;" onclick="selectService('Jasa Pembuatan Aplikasi - Rp15.000')">
-                        Pesan Aplikasi
-                    </a>
-                </article>
-
-                <!-- Jasa Design -->
-                <article class="glass-card service-card tilt-card reveal reveal-delay-2">
-                    <div>
-                        <div class="service-top-row">
-                            <span class="service-badge">Graphic & Apparel</span>
-                        </div>
-                        <h3>Jasa Design</h3>
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">
-                            Desain kaos, hoodie, logo, banner, atau kebutuhan grafis lainnya dengan harga hemat.
-                        </p>
-
-                        <div class="price-box">
-                            <div class="price-tier">
-                                <div>
-                                    <span class="tier-name">Design Kaos, Logo & Lainnya</span>
-                                    <span class="tier-sub">Harga mulai dari</span>
-                                </div>
-                                <span class="tier-cost">Rp1.500</span>
-                            </div>
-                        </div>
-
-                        <ul class="service-list">
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Desain Kaos, Hoodie & Logo Kustom
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Harga Mulai Rp1.500 (Tergantung Kerumitan)
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                Hasil Rapi & Siap Digunakan
-                            </li>
-                        </ul>
-                    </div>
-                    <a href="#contact" class="btn btn-outline" style="width: 100%;" onclick="selectService('Jasa Design Kaos / Logo / Lainnya - Mulai Rp1.500')">
-                        Pesan Design
-                    </a>
-                </article>
-            </div>
-
-            <!-- METODE PEMBAYARAN -->
-            <div class="payment-strip reveal">
-                <div>
-                    <div class="payment-title">METODE PEMBAYARAN TERSEDIA</div>
-                    <div style="font-size: 0.84rem; color: var(--text-muted);">Transaksi mudah, cepat, dan aman melalui:</div>
-                </div>
-                <div class="payment-methods">
-                    <span class="pay-chip">Cash</span>
-                    <span class="pay-chip">Dana</span>
-                    <span class="pay-chip">Gopay</span>
-                    <span class="pay-chip">QRIS</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- JEDAG JEDUG VIDEO SECTION -->
-        <section id="video">
-            <div class="section-header reveal">
-                <span class="section-tag">// 02. MOTION & BEAT EDIT</span>
-                <h2 class="section-title">Jedag Jedug Video Showcase</h2>
-            </div>
-
-            <div class="glass-card video-showcase-grid reveal">
-                <div class="video-frame">
-                    <video id="showcaseVideo" controls playsinline preload="metadata">
-                        <source src="https://filetourl.org/f/6Bq5QHHt" type="video/mp4">
-                        Browser kamu tidak mendukung pemutar video HTML5.
-                    </video>
-                </div>
-
-                <div>
-                    <span class="service-badge">Beat Sync Edit</span>
-                    <h3 style="font-family: var(--font-display); font-size: 1.4rem; margin: 0.6rem 0;">
-                        RYZEN JEDAG JEDUG #01
-                    </h3>
-                    <div class="beat-visualizer" aria-hidden="true">
-                        <div class="beat-bar"></div>
-                        <div class="beat-bar"></div>
-                        <div class="beat-bar"></div>
-                        <div class="beat-bar"></div>
-                        <div class="beat-bar"></div>
-                        <div class="beat-bar"></div>
-                        <div class="beat-bar"></div>
-                    </div>
-                    <p style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 1.5rem;">
-                        Karya editing video transisi beat-sync dengan efek gerak dinamis dan visual tajam. Tekan tombol putar pada player di samping untuk menonton langsung.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- HASIL DESIGN KAOS & HOODIE SECTION -->
-        <section id="designs">
-            <div class="section-header reveal">
-                <span class="section-tag">// 03. APPAREL PORTFOLIO</span>
-                <h2 class="section-title">Hasil Design Kaos & Hoodie</h2>
-            </div>
-
-            <div class="design-grid">
-                <!-- Design 1 -->
-                <article class="glass-card design-card tilt-card reveal" onclick="openLightbox('https://sanimgcdn.com/u/635e54be9f6a2d6f25c09a731eae7e3b.jpg', 'Apparel Design #01')">
-                    <div class="design-img-wrap">
-                        <img src="https://sanimgcdn.com/u/635e54be9f6a2d6f25c09a731eae7e3b.jpg" alt="Hasil Design Kaos dan Hoodie 1" loading="lazy">
-                        <div class="design-overlay">
-                            <span class="design-num">DESIGN 01 • KLIK ZOOM</span>
-                            <h3 class="design-title">Kaos & Hoodie Concept #1</h3>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- Design 2 -->
-                <article class="glass-card design-card tilt-card reveal reveal-delay-1" onclick="openLightbox('https://sanimgcdn.com/u/4c95427dba5a4f9f8017f869ff2fa5d8.jpg', 'Apparel Design #02')">
-                    <div class="design-img-wrap">
-                        <img src="https://sanimgcdn.com/u/4c95427dba5a4f9f8017f869ff2fa5d8.jpg" alt="Hasil Design Kaos dan Hoodie 2" loading="lazy">
-                        <div class="design-overlay">
-                            <span class="design-num">DESIGN 02 • KLIK ZOOM</span>
-                            <h3 class="design-title">Kaos & Hoodie Concept #2</h3>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- Design 3 -->
-                <article class="glass-card design-card tilt-card reveal reveal-delay-2" onclick="openLightbox('https://sanimgcdn.com/u/b4741cac41b079e59e9ba8dd62649616.jpg', 'Apparel Design #03')">
-                    <div class="design-img-wrap">
-                        <img src="https://sanimgcdn.com/u/b4741cac41b079e59e9ba8dd62649616.jpg" alt="Hasil Design Kaos dan Hoodie 3" loading="lazy">
-                        <div class="design-overlay">
-                            <span class="design-num">DESIGN 03 • KLIK ZOOM</span>
-                            <h3 class="design-title">Kaos & Hoodie Concept #3</h3>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- Design 4 -->
-                <article class="glass-card design-card tilt-card reveal" onclick="openLightbox('https://sanimgcdn.com/u/6bb380a7ea488ea9e7a0fbf240de7a3f.jpg', 'Apparel Design #04')">
-                    <div class="design-img-wrap">
-                        <img src="https://sanimgcdn.com/u/6bb380a7ea488ea9e7a0fbf240de7a3f.jpg" alt="Hasil Design Kaos dan Hoodie 4" loading="lazy">
-                        <div class="design-overlay">
-                            <span class="design-num">DESIGN 04 • KLIK ZOOM</span>
-                            <h3 class="design-title">Kaos & Hoodie Concept #4</h3>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- Design 5 -->
-                <article class="glass-card design-card tilt-card reveal reveal-delay-1" onclick="openLightbox('https://sanimgcdn.com/u/88e964c1536f4ac321c8988b545112e8.jpg', 'Apparel Design #05')">
-                    <div class="design-img-wrap">
-                        <img src="https://sanimgcdn.com/u/88e964c1536f4ac321c8988b545112e8.jpg" alt="Hasil Design Kaos dan Hoodie 5" loading="lazy">
-                        <div class="design-overlay">
-                            <span class="design-num">DESIGN 05 • KLIK ZOOM</span>
-                            <h3 class="design-title">Kaos & Hoodie Concept #5</h3>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <!-- CONTACT FORMAT ONLY (NO NUMBER DISPLAYED) -->
-        <section id="contact">
-            <div class="section-header reveal">
-                <span class="section-tag">// 04. ORDER FORMAT</span>
-                <h2 class="section-title">Format Pemesanan</h2>
-            </div>
-
-            <div class="glass-card contact-grid reveal">
-                <div>
-                    <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 0.7rem;">
-                        Kirim Format Pesanan Kamu
-                    </h3>
-                    <p style="color: var(--text-muted); font-size: 0.95rem;">
-                        Lengkapi format pemesanan di samping lalu tekan tombol kirim. Pesanan kamu akan langsung diarahkan ke WhatsApp dengan format rapi sesuai pilihan paket dan metode pembayaran.
-                    </p>
-
-                    <div class="contact-note-card">
-                        <div style="font-family: var(--font-tech); font-size: 0.82rem; color: var(--neon-green); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 0.45rem;">
-                            ALUR PEMESANAN CEPAT
-                        </div>
-                        <p style="color: var(--text-muted); font-size: 0.88rem;">
-                            1. Isi nama dan detail kebutuhan proyek.<br>
-                            2. Pilih layanan serta metode pembayaran (Cash, Dana, Gopay, atau QRIS).<br>
-                            3. Klik tombol kirim via WhatsApp untuk mulai diskusi pengerjaan.
-                        </p>
-                    </div>
-                </div>
-
-                <form class="contact-form" id="orderForm" novalidate>
-                    <div class="input-group">
-                        <label for="clientName">Nama Kamu</label>
-                        <input type="text" id="clientName" placeholder="Masukkan nama lengkap atau panggilan" required>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="serviceSelect">Pilih Layanan & Paket</label>
-                        <select id="serviceSelect">
-                            <option value="Website + Design (.biz.id / .my.id / .web.id) - Rp21.000">Website + Design (.biz.id / .my.id / .web.id) - Rp21.000</option>
-                            <option value="Website Saja (Tanpa Design) - Rp15.000">Website Saja (Tanpa Design) - Rp15.000</option>
-                            <option value="Website Basic Netlify / Vercel - Rp10.000">Website Basic Netlify / Vercel - Rp10.000</option>
-                            <option value="Jasa Pembuatan Aplikasi - Rp15.000">Jasa Pembuatan Aplikasi - Rp15.000</option>
-                            <option value="Jasa Design Kaos / Logo / Lainnya - Mulai Rp1.500">Jasa Design Kaos / Logo / Lainnya - Mulai Rp1.500</option>
-                        </select>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="paymentSelect">Metode Pembayaran</label>
-                        <select id="paymentSelect">
-                            <option value="Dana">Dana</option>
-                            <option value="Gopay">Gopay</option>
-                            <option value="QRIS">QRIS</option>
-                            <option value="Cash">Cash</option>
-                        </select>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="orderNote">Detail Pesanan</label>
-                        <textarea id="orderNote" rows="3" placeholder="Tuliskan domain yang diinginkan (.biz.id / .my.id / .web.id), konsep aplikasi, atau detail design..." required></textarea>
-                    </div>
-
-                    <div id="inlineFeedback" class="inline-feedback"></div>
-
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">
-                        Kirim via WhatsApp
-                    </button>
-                </form>
-            </div>
-        </section>
-    </main>
-
-    <!-- BOTTOM-RIGHT PLAY / OFF MUSIC BUTTON -->
-    <button type="button" id="musicToggleBtn" class="music-toggle-btn" aria-label="Play atau Off Musik">
-        <span class="music-pulse"></span>
-        <svg id="musicIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-        <span id="musicBtnLabel">MUSIC: OFF</span>
-    </button>
-
-    <footer>
-        <p>&copy; 2026 <span>RYZEN</span> • VINT'GS PROJECT. Web, App & Design Studio.</p>
-    </footer>
-
-    <!-- LIGHTBOX MODAL UNTUK ZOOM FOTO -->
-    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
-        <div class="lightbox-content">
-            <button class="lightbox-close" onclick="closeLightbox(event)" aria-label="Tutup Preview">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
+            <button
+              type="button"
+              onclick="selectServiceAndScroll('Jasa Edit Video Film Pendek')"
+              class="btn-rgb"
+              style="margin-top:1.65rem;width:100%;padding:0.85rem 1rem;font-size:0.76rem;"
+            >
+              <span>Pesan Edit Film Pendek</span>
+              <span>→</span>
             </button>
-            <img id="lightboxImg" src="" alt="Preview Gambar">
+          </div>
+        </article>
+
+        <!-- 3. Jedag Jedug (Alight Motion Premium) -->
+        <article class="reveal-item glass-panel" style="padding:1.6rem;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+              <span class="font-azonix-italic" style="border-radius:0.75rem;border:1px solid rgba(129,140,248,0.35);background:rgba(129,140,248,0.14);padding:0.28rem 0.75rem;font-size:0.66rem;text-transform:uppercase;letter-spacing:0.06em;color:#c7d2fe;">
+                03 • Jedag Jedug
+              </span>
+              <span class="font-azonix-italic" style="border-radius:0.5rem;border:1px solid rgba(34,211,238,0.32);background:rgba(6,182,212,0.12);padding:0.2rem 0.55rem;font-size:0.62rem;text-transform:uppercase;color:#67e8f9;">
+                AM Premium
+              </span>
+            </div>
+
+            <h3 class="font-azonix-italic" style="margin:1.2rem 0 0.55rem;font-size:1.02rem;line-height:1.35;color:#ffffff;">
+              Jasa Edit Jedag Jedug
+            </h3>
+            <p style="margin:0;font-size:0.75rem;line-height:1.7;color:#cbd5e1;">
+              Dibuat langsung menggunakan aplikasi <strong style="color:#67e8f9;">Alight Motion yang sudah Premium</strong> — efek terbuka penuh, tanpa watermark, velocity halus, dan ketukan beat presisi.
+            </p>
+
+            <!-- List Harga Edit JJ -->
+            <div class="price-box">
+              <div class="price-row">
+                <span class="price-label">Start (JJ Biasa / HD)</span>
+                <span class="price-val-cyan">Rp 5.000 – Rp 10.000</span>
+              </div>
+              <div class="price-row">
+                <span class="price-label">Max (JJ MC / 3D)</span>
+                <span class="price-val-indigo">Rp 15.000 (15K)</span>
+              </div>
+            </div>
+
+            <ul style="list-style:none;padding:0;margin:1.1rem 0 0;display:flex;flex-direction:column;gap:0.55rem;font-size:0.74rem;color:#cbd5e1;">
+              <li style="display:flex;align-items:center;gap:0.6rem;">
+                <span style="color:#22d3ee;">✓</span>
+                <span>Alight Motion Premium (Full Efek &amp; No Watermark)</span>
+              </li>
+              <li style="display:flex;align-items:center;gap:0.6rem;">
+                <span style="color:#22d3ee;">✓</span>
+                <span>Custom graph velocity, shake, glow &amp; motion blur</span>
+              </li>
+              <li style="display:flex;align-items:center;gap:0.6rem;">
+                <span style="color:#22d3ee;">✓</span>
+                <span>Ekspor 60fps tajam siap upload TikTok / Reels / Shorts</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            type="button"
+            onclick="selectServiceAndScroll('Jasa Edit Jedag Jedug (Alight Motion Premium)')"
+            class="btn-ghost-neon"
+            style="margin-top:1.65rem;width:100%;padding:0.85rem 1rem;font-size:0.76rem;"
+          >
+            <span>Pesan Edit Jedag Jedug</span>
+            <span>→</span>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO & GALLERY SHOWCASE (6 GAMBAR) -->
+    <section id="portofolio" class="container-max section-pad">
+      <div class="reveal-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.25rem;">
+          <div>
+            <span class="font-azonix-italic" style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.18em;color:#22d3ee;">
+              Galeri &amp; Katalog Karya
+            </span>
+            <h2 class="section-fluid-title" style="margin-top:0.4rem;">
+              Katalog chrizyy
+            </h2>
+            <p style="margin-top:0.5rem;max-width:38rem;font-size:0.78rem;line-height:1.7;color:#cbd5e1;">
+              Filter berdasarkan kategori atau klik kartu karya untuk melihat detail spesifikasi dan langsung memesan konsep serupa.
+            </p>
+          </div>
+
+          <div id="filter-buttons" class="filter-bar" role="group" aria-label="Filter Katalog">
+            <button type="button" data-filter="all" class="filter-btn active">Semua</button>
+            <button type="button" data-filter="Jasa Design" class="filter-btn">Jasa Design</button>
+            <button type="button" data-filter="Film Pendek" class="filter-btn">Film Pendek</button>
+            <button type="button" data-filter="Jedag Jedug" class="filter-btn">Jedag Jedug</button>
+          </div>
         </div>
+      </div>
+
+      <div id="portfolio-grid" class="grid-3" style="margin-top:2.25rem;"></div>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section id="alur-order" class="container-max section-pad">
+      <div class="reveal-item" style="max-width:42rem;margin:0 auto;text-align:center;">
+        <span class="font-azonix-italic" style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.18em;color:#22d3ee;">
+          Proses Cepat &amp; Jelas
+        </span>
+        <h2 class="section-fluid-title" style="margin-top:0.4rem;">
+          Alur Order 3 Langkah
+        </h2>
+      </div>
+
+      <div class="grid-3" style="margin-top:2.25rem;">
+        <div class="reveal-item glass-panel float-slow" style="padding:1.5rem;">
+          <div class="font-azonix-italic" style="width:2.75rem;height:2.75rem;border-radius:0.9rem;background:rgba(6,182,212,0.15);border:1px solid rgba(34,211,238,0.32);color:#67e8f9;display:flex;align-items:center;justify-content:center;font-size:0.88rem;">
+            01
+          </div>
+          <h3 class="font-azonix-italic" style="margin:1rem 0 0.45rem;font-size:0.95rem;line-height:1.35;color:#ffffff;">Cek Harga &amp; Isi 4 Kolom Form</h3>
+          <p style="margin:0;font-size:0.74rem;line-height:1.7;color:#cbd5e1;">
+            Lengkapi Nama, Nama Produk, Nomor WhatsApp Aktif, dan Tentang Detail Produk dengan jelas.
+          </p>
+        </div>
+
+        <div class="reveal-item glass-panel float-reverse" style="padding:1.5rem;">
+          <div class="font-azonix-italic" style="width:2.75rem;height:2.75rem;border-radius:0.9rem;background:rgba(37,99,235,0.18);border:1px solid rgba(125,211,252,0.35);color:#7dd3fc;display:flex;align-items:center;justify-content:center;font-size:0.88rem;">
+            02
+          </div>
+          <h3 class="font-azonix-italic" style="margin:1rem 0 0.45rem;font-size:0.95rem;line-height:1.35;color:#ffffff;">Kirim Pesanan &amp; Bayar QRIS All Pay</h3>
+          <p style="margin:0;font-size:0.74rem;line-height:1.7;color:#cbd5e1;">
+            Pilih kirim ke WhatsApp Kiri atau Kanan, lalu lakukan pembayaran mudah lewat QRIS All Payment.
+          </p>
+        </div>
+
+        <div class="reveal-item glass-panel float-slow" style="padding:1.5rem;">
+          <div class="font-azonix-italic" style="width:2.75rem;height:2.75rem;border-radius:0.9rem;background:rgba(79,70,229,0.2);border:1px solid rgba(165,180,252,0.35);color:#a5b4fc;display:flex;align-items:center;justify-content:center;font-size:0.88rem;">
+            03
+          </div>
+          <h3 class="font-azonix-italic" style="margin:1rem 0 0.45rem;font-size:0.95rem;line-height:1.35;color:#ffffff;">Eksekusi, Revisi &amp; Kirim</h3>
+          <p style="margin:0;font-size:0.74rem;line-height:1.7;color:#cbd5e1;">
+            Pengerjaan dilakukan dengan detail, preview/revisi sesuai kesepakatan, lalu hasil akhir dikirim dalam kualitas terbaik.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDER FORM SECTION (4 WAJIB + QRIS ALL PAYMENT + PILIH KIRI ATAU KANAN) -->
+    <section id="form-order" class="container-narrow order-section-pad">
+      <div class="reveal-item rgb-border-box">
+        <div class="rgb-border-inner" style="padding:1.6rem;">
+          <div style="text-align:center;">
+            <span class="font-azonix-italic" style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.18em;color:#22d3ee;">
+              Checkout &amp; Pemesanan
+            </span>
+            <h2 class="section-fluid-title" style="margin-top:0.4rem;">
+              Form Pemesanan chrizyy
+            </h2>
+            <p style="margin-top:0.55rem;font-size:0.76rem;line-height:1.65;color:#cbd5e1;">
+              Isi 4 data di bawah, lalu pilih kirim lewat WhatsApp <strong style="color:#67e8f9;">Kiri</strong> atau <strong style="color:#a5b4fc;">Kanan</strong>.
+            </p>
+          </div>
+
+          <!-- Info Metode Pembayaran: QRIS All Payment -->
+          <div class="qris-banner" style="margin-top:1.35rem;">
+            <div>
+              <div class="font-azonix-italic" style="font-size:0.64rem;text-transform:uppercase;letter-spacing:0.14em;color:#22d3ee;">
+                Metode Pembayaran
+              </div>
+              <div style="margin-top:0.25rem;font-size:0.84rem;color:#ffffff;">
+                QRIS All Payment
+              </div>
+              <div style="margin-top:0.2rem;font-size:0.66rem;color:#94a3b8;">
+                Bisa bayar dari semua e-wallet &amp; mobile banking pendukung QRIS.
+              </div>
+            </div>
+            <span class="qris-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3m4 0h-1m-6 4h7" />
+              </svg>
+              <span>QRIS ALL PAYMENT</span>
+            </span>
+          </div>
+
+          <form id="main-order-form" novalidate style="margin-top:1.25rem;">
+            <!-- 1. Nama -->
+            <div class="form-group">
+              <label for="f-nama" class="form-label">
+                1. Nama <span style="color:#fb7185;">*</span>
+              </label>
+              <input
+                id="f-nama"
+                type="text"
+                required
+                placeholder="Masukkan nama lengkap atau panggilan kamu"
+                class="form-input"
+              />
+            </div>
+
+            <!-- 2. Nama Produk -->
+            <div class="form-group">
+              <label for="f-produk" class="form-label">
+                2. Nama Produk <span style="color:#fb7185;">*</span>
+              </label>
+              <input
+                id="f-produk"
+                type="text"
+                required
+                list="produk-list"
+                placeholder="Contoh: Desain Poster / Logo / Bendera / Banner / Film Pendek / Jedag Jedug"
+                class="form-input"
+              />
+              <datalist id="produk-list">
+                <option value="Desain Poster"></option>
+                <option value="Desain Logo"></option>
+                <option value="Desain Bendera"></option>
+                <option value="Desain Banner"></option>
+                <option value="Jasa Design Custom Lainnya"></option>
+                <option value="Jasa Edit Video Film Pendek"></option>
+                <option value="Jasa Edit Jedag Jedug (Alight Motion Premium)"></option>
+              </datalist>
+            </div>
+
+            <!-- 3. Nomor WhatsApp Aktif -->
+            <div class="form-group">
+              <label for="f-wa" class="form-label">
+                3. Nomor WhatsApp Aktif <span style="color:#fb7185;">*</span>
+              </label>
+              <input
+                id="f-wa"
+                type="tel"
+                required
+                placeholder="Contoh: 0812xxxxxxxx"
+                class="form-input"
+              />
+            </div>
+
+            <!-- 4. Tentang Detail Produk -->
+            <div class="form-group">
+              <label for="f-detail" class="form-label">
+                4. Tentang Detail Produk <span style="color:#fb7185;">*</span>
+              </label>
+              <textarea
+                id="f-detail"
+                rows="4"
+                required
+                placeholder="Jelaskan konsep, tulisan di desain, ukuran/rasio atau durasi menit, jenis JJ (Biasa/HD atau MC/3D), lagu/referensi edit, serta catatan tambahan..."
+                class="form-textarea"
+              ></textarea>
+            </div>
+
+            <!-- Pilih Salah Satu: Kiri atau Kanan -->
+            <div style="border-top:1px solid rgba(34,211,238,0.16);padding-top:1.3rem;">
+              <p style="margin:0 0 0.9rem;text-align:center;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.07em;color:#cbd5e1;">
+                Pilih Salah Satu Untuk Mengirim Pesanan (Pembayaran: QRIS All Payment):
+              </p>
+              <div class="wa-choice-grid">
+                <button
+                  type="button"
+                  data-side="left"
+                  class="wa-send-choice btn-rgb"
+                  style="width:100%;padding:0.9rem 1.15rem;font-size:0.74rem;"
+                >
+                  <span>Kirim Lewat WhatsApp (Kiri)</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-side="right"
+                  class="wa-send-choice btn-ghost-neon"
+                  style="width:100%;padding:0.9rem 1.15rem;font-size:0.74rem;"
+                >
+                  <span>Kirim Lewat WhatsApp (Kanan)</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container-max" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+      <div>
+        <span class="font-azonix-italic" style="font-size:0.84rem;letter-spacing:0.12em;color:#ffffff;">
+          chrizy<span style="color:#22d3ee;">y</span>
+        </span>
+        <p style="margin:0.35rem 0 0;font-size:0.64rem;line-height:1.6;color:#94a3b8;">
+          Jasa Design (Rp 50K–200K) • Edit Film Pendek (Start Rp 50K/menit) • Edit JJ (Rp 5K–10K HD / Max 15K MC/3D) • QRIS All Payment.
+        </p>
+      </div>
+      <div style="font-size:0.64rem;color:#94a3b8;">
+        Pembayaran: QRIS All Payment
+      </div>
     </div>
+  </footer>
 
-    <script>
-        /* =========================================
-           1. LOADING SCREEN
-           ========================================= */
-        window.addEventListener('load', () => {
-            const preloader = document.getElementById('preloader');
-            setTimeout(() => {
-                preloader.classList.add('hidden');
-            }, 350);
-            tryAutoplayMusic();
-        });
+  <!-- =====================================================================
+       PORTFOLIO DETAIL MODAL
+       ===================================================================== -->
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="rgb-border-box" style="width:100%;max-width:32rem;max-height:92dvh;overflow-y:auto;">
+      <div class="rgb-border-inner" style="padding:1.5rem;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;">
+          <div>
+            <span id="detail-modal-category" class="font-azonix-italic" style="font-size:0.66rem;text-transform:uppercase;letter-spacing:0.16em;color:#22d3ee;"></span>
+            <h3 id="detail-modal-title" class="font-azonix-italic" style="margin:0.25rem 0 0;font-size:1.05rem;line-height:1.35;color:#ffffff;"></h3>
+          </div>
+          <button
+            type="button"
+            onclick="closeDetailModal()"
+            aria-label="Tutup detail karya"
+            class="btn-ghost-neon"
+            style="width:2.25rem;height:2.25rem;padding:0;flex-shrink:0;"
+          >
+            ✕
+          </button>
+        </div>
 
-        /* =========================================
-           2. AUTOPLAY MUSIC + VISUALIZER + PLAY/OFF
-           ========================================= */
-        const bgMusic = document.getElementById('bgMusic');
-        const musicToggleBtn = document.getElementById('musicToggleBtn');
-        const musicBtnLabel = document.getElementById('musicBtnLabel');
-        const musicStatusBadge = document.getElementById('musicStatusBadge');
-        const musicHintText = document.getElementById('musicHintText');
-        const visCanvas = document.getElementById('visualizerCanvas');
-        const visCtx = visCanvas.getContext('2d');
+        <div class="modal-img-box">
+          <img id="detail-modal-img" src="" alt="" />
+        </div>
 
-        let isMusicPlaying = false;
-        let userManuallyStopped = false;
+        <p id="detail-modal-desc" style="margin:1rem 0 0;font-size:0.75rem;line-height:1.7;color:#cbd5e1;"></p>
 
-        function updateMusicUI(playing) {
-            isMusicPlaying = playing;
-            if (playing) {
-                musicToggleBtn.classList.add('playing');
-                musicBtnLabel.textContent = 'MUSIC: ON';
-                musicStatusBadge.classList.remove('muted');
-                musicStatusBadge.textContent = 'PLAYING';
-                musicHintText.textContent = 'Musik sedang diputar. Klik tombol MUSIC: ON di pojok kanan bawah untuk mematikan.';
-            } else {
-                musicToggleBtn.classList.remove('playing');
-                musicBtnLabel.textContent = 'MUSIC: OFF';
-                musicStatusBadge.classList.add('muted');
-                musicStatusBadge.textContent = 'OFF';
-                musicHintText.textContent = 'Musik dalam posisi OFF. Klik tombol MUSIC: OFF di pojok kanan bawah untuk memutar kembali.';
-            }
+        <div id="detail-modal-tags" style="margin-top:0.9rem;display:flex;flex-wrap:wrap;gap:0.45rem;"></div>
+
+        <div style="margin-top:1.4rem;display:flex;flex-wrap:wrap;gap:0.65rem;">
+          <button id="detail-order-btn" type="button" class="btn-rgb" style="flex:1;min-width:12rem;padding:0.8rem 1rem;font-size:0.74rem;">
+            <span>Isi Form Konsep Ini</span>
+            <span>→</span>
+          </button>
+          <button type="button" onclick="closeDetailModal()" class="btn-ghost-neon" style="padding:0.8rem 1.1rem;font-size:0.74rem;">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CUSTOM IN-APP TOAST NOTIFICATION STACK
+       ===================================================================== -->
+  <div id="toast-stack" role="status" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       JAVASCRIPT LOGIC
+       ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 0. Blokir Semua Pop-Up Bawaan Browser (alert, confirm, prompt)
+    // -----------------------------------------------------------------------
+    (function blockNativePopups() {
+      const safeNotify = function (msg) {
+        if (typeof window.showToast === 'function' && msg) {
+          window.showToast(String(msg), false);
+        }
+      };
+      try {
+        window.alert = safeNotify;
+        window.confirm = function (msg) {
+          safeNotify(msg);
+          return false;
+        };
+        window.prompt = function (msg) {
+          safeNotify(msg);
+          return null;
+        };
+      } catch (_) {}
+    })();
+
+    const WA_CHANNELS = {
+      left: '6282170560167',
+      right: '6285194327848',
+    };
+
+    const PAYMENT_METHOD = 'QRIS All Payment';
+
+    const PORTFOLIO_ITEMS = [
+      {
+        id: 'karya-1',
+        category: 'Jasa Design',
+        orderValue: 'Desain Poster',
+        badge: 'DESIGN • RP 50K–200K',
+        title: 'Karya Design #01 — Poster & Visual',
+        summary: 'Desain poster event, promosi, dan konsep visual (Start Rp 50.000 – Max Rp 200.000).',
+        desc: 'Desain poster custom resolusi tinggi dengan tata letak bersih, kontras kuat, dan siap cetak maupun sosmed. Kisaran harga mulai Rp 50.000 sampai maksimal Rp 200.000.',
+        tags: ['Rp 50.000 – Rp 200.000', 'Poster', 'QRIS All Payment'],
+        image: 'https://sanimgcdn.com/u/22567fb0f5e40e463ebb0bbd9d95f13a.jpg',
+      },
+      {
+        id: 'karya-2',
+        category: 'Jasa Design',
+        orderValue: 'Desain Logo',
+        badge: 'LOGO • RP 50K–200K',
+        title: 'Karya Design #02 — Logo & Identitas',
+        summary: 'Pembuatan logo brand, tim, komunitas, atau store (Start Rp 50.000 – Max Rp 200.000).',
+        desc: 'Logo custom yang tetap terbaca jelas di ukuran kecil maupun besar, cocok untuk identitas visual brand, komunitas, atau tim. Harga mulai Rp 50.000 hingga maksimal Rp 200.000.',
+        tags: ['Rp 50.000 – Rp 200.000', 'Logo', 'QRIS All Payment'],
+        image: 'https://sanimgcdn.com/u/b711ba6b0501a861004be0f03143012a.jpg',
+      },
+      {
+        id: 'karya-3',
+        category: 'Jasa Design',
+        orderValue: 'Desain Bendera & Banner',
+        badge: 'BENDERA & BANNER • RP 50K–200K',
+        title: 'Karya Design #03 — Bendera, Banner & Lainnya',
+        summary: 'Desain bendera, banner/spanduk, serta desain custom lainnya (Start Rp 50.000 – Max Rp 200.000).',
+        desc: 'Dirancang sesuai ukuran dan rasio kebutuhan kamu (bendera komunitas/kelas, banner promosi, maupun desain grafis lainnya) dengan kisaran Rp 50.000 – Rp 200.000.',
+        tags: ['Rp 50.000 – Rp 200.000', 'Bendera & Banner', 'QRIS All Payment'],
+        image: 'https://sanimgcdn.com/u/37059b568480b54a018ae679cd014a3b.jpg',
+      },
+      {
+        id: 'karya-4',
+        category: 'Film Pendek',
+        orderValue: 'Jasa Edit Video Film Pendek',
+        badge: 'FILM PENDEK • RP 50K/MNT',
+        title: 'Karya Film Pendek #04 — Cut & Grading',
+        summary: 'Edit video pendek/film mulai Rp 50.000 per menit (tergantung durasi video).',
+        desc: 'Fokus pada ritme cerita antar adegan, transisi halus, color grading konsisten, serta penataan audio/SFX. Tarif mulai Rp 50.000 per menit tergantung durasi video.',
+        tags: ['Start Rp 50.000 / menit', 'Film Pendek', 'QRIS All Payment'],
+        image: 'https://sanimgcdn.com/u/ae427f0363166c6548f29fc3b07f9e96.jpg',
+      },
+      {
+        id: 'karya-5',
+        category: 'Jedag Jedug',
+        orderValue: 'Jasa Edit Jedag Jedug (Alight Motion Premium)',
+        badge: 'JJ • RP 5K–15K (AM PRO)',
+        title: 'Karya Jedag Jedug #05 — AM Premium Velocity',
+        summary: 'Rp 5.000–10.000 (JJ Biasa/HD) • Max 15K (JJ MC/3D) di Alight Motion Premium.',
+        desc: 'Dikerjakan memakai Alight Motion Premium tanpa watermark. Harga Rp 5.000–10.000 untuk JJ Biasa/HD dan maksimal 15K (Rp 15.000) untuk JJ MC/3D.',
+        tags: ['Rp 5K–10K Biasa/HD', 'Max 15K MC/3D', 'QRIS All Payment'],
+        image: 'https://sanimgcdn.com/u/1bad2066bfe46de89580f30145f2eb64.jpg',
+      },
+      {
+        id: 'karya-6',
+        category: 'Jedag Jedug',
+        orderValue: 'Jasa Edit Jedag Jedug (Alight Motion Premium)',
+        badge: 'JJ MC/3D • MAX 15K',
+        title: 'Karya Jedag Jedug #06 — AM Premium Glow',
+        summary: 'Gaya jedag jedug penuh efek Alight Motion Premium (Rp 5K–10K HD • Max 15K MC/3D).',
+        desc: 'Menggunakan fitur penuh Alight Motion Premium dengan transisi beat sync, glow/shake terukur, dan hasil bersih tanpa watermark.',
+        tags: ['Alight Motion Premium', 'Max 15K MC/3D', 'QRIS All Payment'],
+        image: 'https://sanimgcdn.com/u/ebb802b1c8e06b4e81b3e7028a49da38.jpg',
+      },
+    ];
+
+    // -----------------------------------------------------------------------
+    // 1. Custom Toast Notification (CSS-styled)
+    // -----------------------------------------------------------------------
+    window.showToast = function (message, isWarning = false) {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+
+      const item = document.createElement('div');
+      item.className = 'custom-toast' + (isWarning ? ' toast-warn' : '');
+      item.innerHTML = `
+        <div style="display:flex;align-items:flex-start;gap:0.7rem;">
+          <span style="margin-top:0.1rem;width:1.5rem;height:1.5rem;flex-shrink:0;border-radius:0.5rem;display:flex;align-items:center;justify-content:center;font-size:0.78rem;${isWarning ? 'background:rgba(244,63,94,0.2);color:#fda4af;' : 'background:rgba(6,182,212,0.2);color:#67e8f9;'}">
+            ${isWarning ? '!' : '✓'}
+          </span>
+          <div style="min-width:0;flex:1;">
+            <div class="font-azonix-italic" style="font-size:0.62rem;text-transform:uppercase;letter-spacing:0.08em;${isWarning ? 'color:#fda4af;' : 'color:#67e8f9;'}">
+              chrizyy notification
+            </div>
+            <div style="margin-top:0.18rem;font-size:0.72rem;line-height:1.5;color:#f8fafc;">${message}</div>
+          </div>
+        </div>
+        <div class="custom-toast-bar"></div>
+      `;
+
+      stack.appendChild(item);
+      requestAnimationFrame(() => item.classList.add('show'));
+
+      setTimeout(() => {
+        item.classList.remove('show');
+        setTimeout(() => item.remove(), 340);
+      }, 3000);
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. Deteksi Otomatis Orientasi & Rasio Layar (9:16, Landscape, Desktop)
+    // -----------------------------------------------------------------------
+    (function initResponsiveOrientation() {
+      const badge = document.getElementById('screen-mode-badge');
+      function updateViewportMode() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const ratio = w / Math.max(h, 1);
+        let label = 'DESKTOP';
+
+        if (ratio <= 0.65) {
+          label = '9:16 PORTRAIT';
+        } else if (w > h && h <= 560) {
+          label = 'LANDSCAPE';
+        } else if (w < 768) {
+          label = 'MOBILE';
+        } else if (w < 1024) {
+          label = 'TABLET';
         }
 
-        function startMusic() {
-            userManuallyStopped = false;
-            const playPromise = bgMusic.play();
-            if (playPromise !== undefined) {
-                playPromise.then(() => {
-                    updateMusicUI(true);
-                }).catch(() => {
-                    updateMusicUI(false);
-                });
-            }
+        document.documentElement.dataset.viewportMode = label;
+        if (badge) badge.textContent = label;
+      }
+
+      updateViewportMode();
+      window.addEventListener('resize', updateViewportMode);
+      window.addEventListener('orientationchange', updateViewportMode);
+    })();
+
+    // -----------------------------------------------------------------------
+    // 3. Loading Screen Tepat 3 Detik (3000ms)
+    // -----------------------------------------------------------------------
+    (function initPreloader() {
+      const preloader = document.getElementById('preloader');
+      const bar = document.getElementById('loader-bar');
+      const percentText = document.getElementById('loader-percent');
+      const statusText = document.getElementById('loader-status');
+
+      const DURATION = 3000;
+      const startTime = performance.now();
+
+      function finishLoader() {
+        if (!preloader || preloader.dataset.finished === '1') return;
+        preloader.dataset.finished = '1';
+        if (bar) bar.style.width = '100%';
+        if (percentText) percentText.textContent = '100%';
+        if (statusText) statusText.textContent = 'chrizyy Siap!';
+
+        preloader.classList.add('fade-out');
+        setTimeout(() => {
+          if (preloader) preloader.style.display = 'none';
+        }, 500);
+      }
+
+      function tick(now) {
+        if (!preloader || preloader.dataset.finished === '1') return;
+        const elapsed = now - startTime;
+        const progress = Math.min(100, Math.round((elapsed / DURATION) * 100));
+
+        if (bar) bar.style.width = `${progress}%`;
+        if (percentText) percentText.textContent = `${progress}%`;
+
+        if (statusText) {
+          if (progress < 35) statusText.textContent = 'Menginisialisasi Studio...';
+          else if (progress < 70) statusText.textContent = 'Menyiapkan Katalog & Galeri...';
+          else statusText.textContent = 'Menyiapkan Form Pemesanan...';
         }
 
-        function stopMusic(manual = false) {
-            if (manual) userManuallyStopped = true;
-            bgMusic.pause();
-            updateMusicUI(false);
+        if (elapsed < DURATION) {
+          requestAnimationFrame(tick);
+        } else {
+          finishLoader();
+        }
+      }
+
+      requestAnimationFrame(tick);
+      setTimeout(finishLoader, DURATION + 120);
+    })();
+
+    // -----------------------------------------------------------------------
+    // 4. Interactive Particle & Connection Background Canvas
+    // -----------------------------------------------------------------------
+    (function initParticles() {
+      const canvas = document.getElementById('particle-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const colors = ['#22d3ee', '#38bdf8', '#6366f1', '#818cf8'];
+      const count = Math.min(60, Math.floor((width * height) / 25000));
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.7,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.58 + 0.22,
+      }));
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0) p.x = width;
+          if (p.x > width) p.x = 0;
+          if (p.y < 0) p.y = height;
+          if (p.y > height) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 11500) {
+              const dist = Math.sqrt(distSq);
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = '#38bdf8';
+              ctx.globalAlpha = (1 - dist / 107) * 0.14;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // -----------------------------------------------------------------------
+    // 5. Scroll Reveal Observer
+    // -----------------------------------------------------------------------
+    (function initScrollReveal() {
+      const elements = document.querySelectorAll('.reveal-item');
+      if (!('IntersectionObserver' in window)) {
+        elements.forEach((el) => el.classList.add('is-visible'));
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+
+      elements.forEach((el) => observer.observe(el));
+    })();
+
+    // -----------------------------------------------------------------------
+    // 6. Katalog Render & Detail Modal (6 Gambar + Fallback Aman)
+    // -----------------------------------------------------------------------
+    function handleImgFallback(imgEl) {
+      if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+      imgEl.dataset.fallbackApplied = '1';
+      const svgFallback = encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#081736"/>
+              <stop offset="55%" stop-color="#0f295e"/>
+              <stop offset="100%" stop-color="#1e1b4b"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#g)"/>
+          <circle cx="650" cy="95" r="140" fill="#22d3ee" fill-opacity="0.12"/>
+          <text x="48" y="215" fill="#67e8f9" font-size="22" font-weight="700" letter-spacing="4">CHRIZYY STUDIO</text>
+          <text x="48" y="258" fill="#ffffff" font-size="36" font-weight="800">PREVIEW KARYA</text>
+        </svg>
+      `);
+      imgEl.src = 'data:image/svg+xml;charset=utf-8,' + svgFallback;
+    }
+
+    function renderPortfolio(filter = 'all') {
+      const grid = document.getElementById('portfolio-grid');
+      const filtered =
+        filter === 'all'
+          ? PORTFOLIO_ITEMS
+          : PORTFOLIO_ITEMS.filter((item) => item.category === filter);
+
+      grid.innerHTML = filtered
+        .map(
+          (item) => `
+          <article
+            onclick="openDetailModal('${item.id}')"
+            class="glass-panel catalog-card"
+          >
+            <div class="catalog-media">
+              <img
+                src="${item.image}"
+                alt="${item.title}"
+                loading="lazy"
+                onerror="handleImgFallback(this)"
+              />
+              <div class="catalog-media-overlay">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                  <span class="font-azonix-italic catalog-badge">${item.badge}</span>
+                  <span class="font-azonix-italic" style="border-radius:0.5rem;background:rgba(4,7,17,0.78);padding:0.22rem 0.55rem;font-size:0.62rem;text-transform:uppercase;color:#e2e8f0;">
+                    Lihat
+                  </span>
+                </div>
+                <div>
+                  <div class="font-azonix-italic" style="font-size:0.84rem;line-height:1.35;color:#ffffff;text-shadow:0 2px 10px rgba(0,0,0,0.85);">
+                    ${item.title}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p style="margin:0.9rem 0 0;font-size:0.73rem;line-height:1.65;color:#cbd5e1;">
+              ${item.summary}
+            </p>
+
+            <div style="margin-top:0.85rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+              ${item.tags
+                .map((tag) => `<span class="catalog-tag">${tag}</span>`)
+                .join('')}
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    function openDetailModal(id) {
+      const item = PORTFOLIO_ITEMS.find((p) => p.id === id);
+      if (!item) return;
+
+      document.getElementById('detail-modal-category').textContent = item.category;
+      document.getElementById('detail-modal-title').textContent = item.title;
+      document.getElementById('detail-modal-desc').textContent = item.desc;
+
+      const modalImg = document.getElementById('detail-modal-img');
+      modalImg.dataset.fallbackApplied = '0';
+      modalImg.alt = item.title;
+      modalImg.onerror = function () {
+        handleImgFallback(this);
+      };
+      modalImg.src = item.image;
+
+      document.getElementById('detail-modal-tags').innerHTML = item.tags
+        .map((tag) => `<span class="catalog-tag" style="padding:0.3rem 0.7rem;font-size:0.64rem;">${tag}</span>`)
+        .join('');
+
+      const orderBtn = document.getElementById('detail-order-btn');
+      orderBtn.onclick = () => {
+        closeDetailModal();
+        selectServiceAndScroll(item.orderValue, `Konsep pilihan: ${item.title}`);
+      };
+
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.remove('open');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderPortfolio(btn.dataset.filter);
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // 7. Form Selection & Kirim Lewat WhatsApp Kiri / Kanan (QRIS All Pay)
+    // -----------------------------------------------------------------------
+    function selectServiceAndScroll(serviceName, presetNote = '') {
+      const prodEl = document.getElementById('f-produk');
+      const detailEl = document.getElementById('f-detail');
+      if (prodEl) prodEl.value = serviceName;
+      if (presetNote && detailEl && !detailEl.value) {
+        detailEl.value = presetNote;
+      }
+      document.getElementById('form-order')?.scrollIntoView({ behavior: 'smooth' });
+      showToast(`Produk dipilih: ${serviceName}`);
+    }
+
+    function openOrderForm() {
+      document.getElementById('form-order')?.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('f-nama')?.focus(), 250);
+    }
+
+    document.querySelectorAll('.wa-send-choice').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nama = document.getElementById('f-nama')?.value.trim() || '';
+        const produk = document.getElementById('f-produk')?.value.trim() || '';
+        const waAktif = document.getElementById('f-wa')?.value.trim() || '';
+        const detail = document.getElementById('f-detail')?.value.trim() || '';
+
+        if (!nama) {
+          showToast('Harap isi 1. Nama terlebih dahulu', true);
+          document.getElementById('f-nama')?.focus();
+          return;
+        }
+        if (!produk) {
+          showToast('Harap isi 2. Nama Produk terlebih dahulu', true);
+          document.getElementById('f-produk')?.focus();
+          return;
+        }
+        if (!waAktif) {
+          showToast('Harap isi 3. Nomor WhatsApp Aktif terlebih dahulu', true);
+          document.getElementById('f-wa')?.focus();
+          return;
+        }
+        if (!detail) {
+          showToast('Harap isi 4. Tentang Detail Produk terlebih dahulu', true);
+          document.getElementById('f-detail')?.focus();
+          return;
         }
 
-        function tryAutoplayMusic() {
-            if (userManuallyStopped) return;
-            const promise = bgMusic.play();
-            if (promise !== undefined) {
-                promise.then(() => {
-                    updateMusicUI(true);
-                }).catch(() => {
-                    updateMusicUI(false);
-                    const unlockOnce = () => {
-                        if (userManuallyStopped || !bgMusic.paused) return;
-                        startMusic();
-                        document.removeEventListener('pointerdown', unlockOnce);
-                        document.removeEventListener('keydown', unlockOnce);
-                    };
-                    document.addEventListener('pointerdown', unlockOnce, { once: true });
-                    document.addEventListener('keydown', unlockOnce, { once: true });
-                });
-            }
-        }
+        const side = btn.dataset.side === 'right' ? 'right' : 'left';
+        const targetWa = WA_CHANNELS[side];
+        const sideLabel = side === 'right' ? 'Kanan' : 'Kiri';
 
-        musicToggleBtn.addEventListener('click', () => {
-            if (!bgMusic.paused) {
-                stopMusic(true);
-            } else {
-                startMusic();
-            }
-        });
+        const pesan = [
+          'Halo *chrizyy*, saya mau pesan:',
+          '',
+          `1. *Nama:* ${nama}`,
+          `2. *Nama Produk:* ${produk}`,
+          `3. *Nomor WhatsApp Aktif:* ${waAktif}`,
+          `4. *Tentang Detail Produk:* ${detail}`,
+          `5. *Pembayaran:* ${PAYMENT_METHOD}`,
+          '',
+          `Pilihan Kirim: WhatsApp (${sideLabel})`,
+        ].join('\n');
 
-        bgMusic.addEventListener('play', () => updateMusicUI(true));
-        bgMusic.addEventListener('pause', () => updateMusicUI(false));
-        bgMusic.addEventListener('error', () => {
-            updateMusicUI(false);
-            musicHintText.textContent = 'Gagal memuat audio dari server eksternal. Periksa koneksi atau link audio.';
-        });
+        const url = `https://wa.me/${targetWa}?text=${encodeURIComponent(pesan)}`;
+        showToast(`Mengarahkan ke WhatsApp (${sideLabel}) • QRIS All Payment...`);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    });
 
-        const showcaseVideo = document.getElementById('showcaseVideo');
-        if (showcaseVideo) {
-            showcaseVideo.addEventListener('play', () => {
-                if (!bgMusic.paused) {
-                    stopMusic(false);
-                }
-            });
-        }
+    // -----------------------------------------------------------------------
+    // 8. Mobile Menu & Escape Key
+    // -----------------------------------------------------------------------
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
 
-        function resizeVisualizer() {
-            const rect = visCanvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            visCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-            visCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-            visCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        window.addEventListener('resize', resizeVisualizer);
-        resizeVisualizer();
+    mobileBtn.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('open');
+      mobileBtn.setAttribute('aria-expanded', String(isOpen));
+      iconOpen.style.display = isOpen ? 'none' : 'block';
+      iconClose.style.display = isOpen ? 'block' : 'none';
+    });
 
-        let wavePhase = 0;
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+        iconOpen.style.display = 'block';
+        iconClose.style.display = 'none';
+      });
+    });
 
-        function drawVisualizer() {
-            const width = visCanvas.clientWidth;
-            const height = visCanvas.clientHeight;
-            visCtx.clearRect(0, 0, width, height);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+      }
+    });
 
-            visCtx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
-            visCtx.lineWidth = 1;
-            visCtx.beginPath();
-            visCtx.moveTo(0, height - 8);
-            visCtx.lineTo(width, height - 8);
-            visCtx.stroke();
-
-            const barCount = Math.max(24, Math.floor(width / 14));
-            const gap = 4;
-            const barWidth = Math.max(3, (width - gap * (barCount - 1)) / barCount);
-            const active = !bgMusic.paused;
-
-            if (active) {
-                wavePhase += 0.085;
-            }
-
-            for (let i = 0; i < barCount; i++) {
-                let norm = 0.06;
-                if (active) {
-                    const waveA = Math.sin(i * 0.35 + wavePhase) * 0.5 + 0.5;
-                    const waveB = Math.cos(i * 0.19 - wavePhase * 1.35) * 0.5 + 0.5;
-                    const pulse = Math.sin(wavePhase * 0.6) * 0.12 + 0.12;
-                    norm = 0.16 + (waveA * 0.52 + waveB * 0.25 + pulse);
-                    if (norm > 0.98) norm = 0.98;
-                }
-
-                const barHeight = Math.max(4, norm * (height - 20));
-                const x = i * (barWidth + gap);
-                const y = height - 8 - barHeight;
-
-                const grad = visCtx.createLinearGradient(0, y, 0, height - 8);
-                grad.addColorStop(0, active ? '#00ff88' : 'rgba(0, 240, 255, 0.35)');
-                grad.addColorStop(1, active ? '#00f0ff' : 'rgba(0, 240, 255, 0.15)');
-
-                visCtx.fillStyle = grad;
-                visCtx.beginPath();
-                visCtx.roundRect(x, y, barWidth, barHeight, 3);
-                visCtx.fill();
-            }
-
-            requestAnimationFrame(drawVisualizer);
-        }
-        drawVisualizer();
-
-        /* =========================================
-           3. CURSOR SPOTLIGHT & PARTICLE CANVAS
-           ========================================= */
-        const cursorGlow = document.getElementById('cursorGlow');
-        window.addEventListener('mousemove', (e) => {
-            cursorGlow.style.left = e.clientX + 'px';
-            cursorGlow.style.top = e.clientY + 'px';
-        });
-
-        const canvas = document.getElementById('particleCanvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
-                this.size = Math.random() * 1.8 + 0.6;
-                this.color = Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.55)' : 'rgba(0, 255, 136, 0.55)';
-            }
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-            }
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.fill();
-            }
-        }
-
-        function initParticles() {
-            particles = [];
-            const count = Math.min(55, Math.floor(window.innerWidth / 22));
-            for (let i = 0; i < count; i++) {
-                particles.push(new Particle());
-            }
-        }
-        initParticles();
-
-        function animateParticles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const dist = Math.hypot(dx, dy);
-                    if (dist < 120) {
-                        ctx.beginPath();
-                        ctx.strokeStyle = `rgba(0, 240, 255, ${0.12 * (1 - dist / 120)})`;
-                        ctx.lineWidth = 0.7;
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.stroke();
-                    }
-                }
-            }
-            requestAnimationFrame(animateParticles);
-        }
-        animateParticles();
-
-        /* =========================================
-           4. 3D INTERACTIVE TILT ON CARDS
-           ========================================= */
-        document.querySelectorAll('.tilt-card').forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                const rotateX = ((y - centerY) / centerY) * -3.5;
-                const rotateY = ((x - centerX) / centerX) * 3.5;
-                card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-            });
-
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)';
-            });
-        });
-
-        /* =========================================
-           5. TYPING EFFECT IN HERO
-           ========================================= */
-        const roles = [
-            'Website + Design Rp21.000 (.biz.id / .my.id / .web.id)',
-            'Website Saja Rp15.000 | Netlify & Vercel Rp10.000',
-            'Jasa Pembuatan Aplikasi Rp15.000',
-            'Jasa Design Kaos, Logo & Grafis Mulai Rp1.500'
-        ];
-        let roleIndex = 0;
-        let charIndex = 0;
-        let isDeleting = false;
-        const typingEl = document.getElementById('typingText');
-
-        function typeLoop() {
-            const current = roles[roleIndex];
-            if (isDeleting) {
-                typingEl.textContent = current.substring(0, charIndex - 1);
-                charIndex--;
-            } else {
-                typingEl.textContent = current.substring(0, charIndex + 1);
-                charIndex++;
-            }
-
-            let speed = isDeleting ? 32 : 60;
-
-            if (!isDeleting && charIndex === current.length) {
-                speed = 1600;
-                isDeleting = true;
-            } else if (isDeleting && charIndex === 0) {
-                isDeleting = false;
-                roleIndex = (roleIndex + 1) % roles.length;
-                speed = 320;
-            }
-            setTimeout(typeLoop, speed);
-        }
-        typeLoop();
-
-        /* =========================================
-           6. SCROLL REVEAL, PROGRESS BAR & ACTIVE NAV
-           ========================================= */
-        const revealEls = document.querySelectorAll('.reveal');
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
-            });
-        }, { threshold: 0.12 });
-
-        revealEls.forEach(el => revealObserver.observe(el));
-
-        const sections = document.querySelectorAll('section[id]');
-        const navItems = document.querySelectorAll('.nav-links a');
-
-        window.addEventListener('scroll', () => {
-            const navbar = document.getElementById('navbar');
-            const scrollProgress = document.getElementById('scrollProgress');
-            const scrollTop = window.scrollY;
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-            scrollProgress.style.width = pct + '%';
-
-            if (scrollTop > 30) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
-
-            let currentId = '';
-            sections.forEach(sec => {
-                const top = sec.offsetTop - 140;
-                if (scrollTop >= top) {
-                    currentId = sec.getAttribute('id');
-                }
-            });
-
-            navItems.forEach(a => {
-                a.classList.remove('active-link');
-                if (a.getAttribute('href') === '#' + currentId) {
-                    a.classList.add('active-link');
-                }
-            });
-        });
-
-        /* =========================================
-           7. MOBILE MENU & SERVICE PRESELECT
-           ========================================= */
-        const menuToggle = document.getElementById('menuToggle');
-        const navLinks = document.getElementById('navLinks');
-
-        menuToggle.addEventListener('click', () => {
-            navLinks.classList.toggle('open');
-        });
-
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => navLinks.classList.remove('open'));
-        });
-
-        function selectService(value) {
-            const selectEl = document.getElementById('serviceSelect');
-            if (selectEl) {
-                selectEl.value = value;
-            }
-        }
-
-        /* =========================================
-           8. LIGHTBOX MODAL FOR IDENTITY & DESIGNS
-           ========================================= */
-        function openLightbox(src, alt) {
-            const lightbox = document.getElementById('lightbox');
-            const img = document.getElementById('lightboxImg');
-            img.src = src;
-            img.alt = alt;
-            lightbox.classList.add('open');
-        }
-
-        function closeLightbox(event) {
-            if (event.target.id === 'lightbox' || event.target.closest('.lightbox-close')) {
-                document.getElementById('lightbox').classList.remove('open');
-            }
-        }
-
-        /* =========================================
-           9. DIRECT WHATSAPP FORMAT SENDER
-           ========================================= */
-        document.getElementById('orderForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('clientName').value.trim();
-            const service = document.getElementById('serviceSelect').value;
-            const payment = document.getElementById('paymentSelect').value;
-            const note = document.getElementById('orderNote').value.trim();
-            const feedback = document.getElementById('inlineFeedback');
-
-            if (!name || !note) {
-                feedback.className = 'inline-feedback error';
-                feedback.textContent = 'Harap isi nama dan detail pesanan terlebih dahulu.';
-                return;
-            }
-
-            feedback.className = 'inline-feedback success';
-            feedback.textContent = 'Format siap, membuka WhatsApp...';
-
-            const message = `Halo Ryzen, saya ingin melakukan pemesanan:\n\nNama: ${name}\nLayanan: ${service}\nPembayaran: ${payment}\nDetail Pesanan: ${note}`;
-            const waUrl = `https://wa.me/62895337727870?text=${encodeURIComponent(message)}`;
-
-            window.location.href = waUrl;
-        });
-    </script>
+    renderPortfolio('all');
+  </script>
 </body>
 </html>
