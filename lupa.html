@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lupa kata sandi</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="loader">
+      <svg class="logo draw" viewBox="0 0 100 100" aria-hidden="true">
+        <path pathLength="1" d="M50 6 90 28V72L50 94 10 72V28Z" />
+        <path pathLength="1" d="M30 38H70L65 68H35Z" />
+        <path pathLength="1" d="M40 38C40 22 60 22 60 38" />
+      </svg>
+      <p class="nama-toko"></p>
+    </div>
+    <main class="auth">
+      <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <path pathLength="1" d="M50 6 90 28V72L50 94 10 72V28Z" />
+        <path pathLength="1" d="M30 38H70L65 68H35Z" />
+        <path pathLength="1" d="M40 38C40 22 60 22 60 38" />
+      </svg>
+      <h1>Lupa Sandi</h1>
+      <form id="form-lupa"><label>Username<input name="username" required autocapitalize="none" /></label><label>Email<input name="email" type="email" required /></label><button>Cek akun</button></form>
+      <form id="form-baru" hidden><label>Kata sandi baru<input name="p" type="password" minlength="8" required /></label><button>Simpan</button></form>
+      <p><a href="login.html">Kembali ke login</a></p>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="common.js"></script>
+    <script src="pintar.js"></script>
+    <script src="lupa.js"></script>
+  </body>
+</html>
