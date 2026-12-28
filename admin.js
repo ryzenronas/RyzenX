@@ -31,6 +31,13 @@
       };
     },
     async produk() {
+      setTimeout(() => document.querySelectorAll("[data-edit]").forEach((b) => {
+        if (b.nextElementSibling?.dataset.buang) return;
+        const h = document.createElement("button");
+        h.className = "bahaya"; h.textContent = "Hapus"; h.dataset.buang = b.dataset.edit;
+        h.onclick = async () => { if (!confirm("Hapus produk ini?")) return; await ambil(db.from("products").delete().eq("id", h.dataset.buang)); location.reload(); };
+        b.after(h);
+      }), 500);
       const [p, f] = await Promise.all([
         ambil(db.from("products").select("*").order("created_at", { ascending: false })),
         ambil(db.from("product_files").select("*")),
