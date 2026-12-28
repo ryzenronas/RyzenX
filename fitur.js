@@ -16,9 +16,9 @@ const sekarang = (zona) => Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit", minute: "2-digit", second: "2-digit",
 }).formatToParts(new Date()).map((p) => [p.type, p.value]));
 
-const kodeCuaca = (k) => k === 0 ? ["☀️", "Cerah"] : k <= 2 ? ["🌤️", "Cerah berawan"] : k === 3 ? ["☁️", "Berawan"]
-  : k <= 48 ? ["🌫️", "Berkabut"] : k <= 57 ? ["🌦️", "Gerimis"] : k <= 67 ? ["🌧️", "Hujan"] : k <= 77 ? ["❄️", "Salju"]
-  : k <= 82 ? ["🌧️", "Hujan lebat"] : ["⛈️", "Badai petir"];
+const kodeCuaca = (k) => k === 0 ? ["cerah", "Cerah"] : k <= 2 ? ["cerahawan", "Cerah berawan"] : k === 3 ? ["awan", "Berawan"]
+  : k <= 48 ? ["kabut", "Berkabut"] : k <= 57 ? ["hujan", "Gerimis"] : k <= 67 ? ["hujan", "Hujan"] : k <= 77 ? ["salju", "Salju"]
+  : k <= 82 ? ["hujan", "Hujan lebat"] : ["petir", "Badai petir"];
 
 async function muatLokasi() {
   if (!$("#w-cuaca")) return;
@@ -32,9 +32,8 @@ async function muatLokasi() {
       }
       if (l !== lokasi || !$("#w-cuaca")) return;
       const { current: c, daily: h } = dataCuaca.d, [ik, ket] = kodeCuaca(c.weather_code);
-      $("#w-cuaca").innerHTML = `<div class="c-utama"><span class="c-ikon">${ik}</span><span class="angka">${Math.round(c.temperature_2m)}°C</span></div>
-        <p>${ket}, terasa ${Math.round(c.apparent_temperature)}°C</p>
-        <p class="kecil">Min ${Math.round(h.temperature_2m_min[0])}° · Maks ${Math.round(h.temperature_2m_max[0])}° · Hujan ${h.precipitation_probability_max[0] ?? 0}%<br>Lembap ${c.relative_humidity_2m}% · Angin ${Math.round(c.wind_speed_10m)} km/j</p>`;
+      $("#w-cuaca").innerHTML = `<div class="c-utama">${ikon(ik)}<span class="angka">${Math.round(c.temperature_2m)}°C</span><span>${ket}</span></div>
+        <p class="kecil">Terasa ${Math.round(c.apparent_temperature)}° · Hujan ${h.precipitation_probability_max[0] ?? 0}% · Lembap ${c.relative_humidity_2m}%</p>`;
     })().catch(() => { if ($("#w-cuaca")) $("#w-cuaca").textContent = "Cuaca gagal dimuat. Cek internet lalu buka ulang."; }),
     muatShalat(l).catch(() => { if ($("#w-shalat")) $("#w-shalat").textContent = "Jadwal shalat gagal dimuat."; }),
   ];
@@ -67,8 +66,8 @@ function detikShalat() {
   if (besok) i = 0;
   const sisaD = detik(s.t[SHALAT[i][0]]) - kini + (besok ? 86400 : 0);
   const hitung = [sisaD / 3600, (sisaD / 60) % 60, sisaD % 60].map((x) => String(Math.floor(x)).padStart(2, "0")).join(":");
-  el.innerHTML = `<p class="kecil">Jam ${n.hour}:${n.minute}:${n.second}</p><p>Menuju ${SHALAT[i][1]}</p><span class="angka">${hitung}</span>
-    <ul class="jadwal">${SHALAT.map(([k, nama], j) => `<li class="${j === i ? "berikut" : ""}"><span>${nama}</span><b>${s.t[k].slice(0, 5)}</b></li>`).join("")}</ul>`;
+  el.innerHTML = `<p class="kecil">Jam ${n.hour}:${n.minute}:${n.second} · ${SHALAT[i][1]} dalam ${hitung}</p>
+    <ul class="mendatar">${SHALAT.map(([k, nama], j) => `<li class="${j === i ? "berikut" : ""}"><span>${nama}</span><b>${s.t[k].slice(0, 5)}</b></li>`).join("")}</ul>`;
 }
 setInterval(detikShalat, 1000);
 setInterval(muatLokasi, 600000);
@@ -80,9 +79,10 @@ function gantiLokasi(baru) {
   muatLokasi();
 }
 
-const WIDGET = `<section class="kartu w-lokasi"><div class="baris"><span>📍 <b id="w-nama"></b></span><button type="button" class="garis" id="w-ubah">Set lokasi</button></div>
+const widget = () => `<section class="kartu ringkas"><div class="baris"><span>${ikon("lokasi")} <b id="w-nama"></b></span><button type="button" class="garis" id="w-ubah">Set lokasi</button></div>
   <div id="w-form" hidden><form id="w-cari"><input name="q" placeholder="Nama kota atau kecamatan" required aria-label="Nama kota"><button>Cari</button></form><button type="button" class="garis" id="w-gps">Pakai GPS saya</button><div id="w-hasil"></div></div></section>
-  <div class="dua"><section class="kartu"><h2>Cuaca hari ini</h2><div id="w-cuaca">Memuat...</div></section><section class="kartu"><h2>Waktu shalat</h2><div id="w-shalat">Memuat...</div></section></div>`;
+  <section class="kartu ringkas"><h2>Waktu shalat</h2><div id="w-shalat">Memuat...</div></section>
+  <section class="kartu ringkas"><h2>Cuaca hari ini</h2><div id="w-cuaca">Memuat...</div></section>`;
 
 function pasangWidget() {
   if (!$("#w-ubah")) return;
@@ -115,7 +115,7 @@ function pasangWidget() {
 const berandaSebelumWidget = beranda;
 beranda = async (asli, admin) => {
   const h = await berandaSebelumWidget(asli, admin);
-  return { html: h.html.replace("</section>", "</section>" + WIDGET), pasang() { h.pasang?.(); pasangWidget(); } };
+  return { html: h.html.replace("</section>", "</section>" + widget()), pasang() { h.pasang?.(); pasangWidget(); } };
 };
 
 /* ---------- CHECKER ---------- */
@@ -191,10 +191,10 @@ function alatWeb(wadah) {
     ]);
     const ip = dns.value?.Answer?.filter((a) => a.type === 1).map((a) => a.data) || [];
     const habis = rdap.value?.events?.find((x) => x.eventAction === "expiration")?.eventDate;
-    const domain = dns.status === "rejected" ? "❔ Tidak bisa dicek"
-      : habis && new Date(habis) < new Date() ? "❌ Kedaluwarsa"
-      : ip.length ? "✅ Aktif" : "❌ Tidak aktif / tidak ditemukan";
-    const hosting = ms.status === "fulfilled" ? `✅ Merespons (${ms.value} ms)` : "❌ Tidak merespons";
+    const domain = dns.status === "rejected" ? "Tidak bisa dicek"
+      : habis && new Date(habis) < new Date() ? "Kedaluwarsa"
+      : ip.length ? "Aktif" : "Tidak aktif / tidak ditemukan";
+    const hosting = ms.status === "fulfilled" ? `Merespons (${ms.value} ms)` : "Tidak merespons";
     const baris = (a, b) => `<li><span>${a}</span><b>${esc(b)}</b></li>`;
     hasil.innerHTML = `<ul class="jadwal">${baris("Domain", domain)}${baris("Hosting", hosting)}${baris("IP", ip[0] || "-")}${baris("Berlaku sampai", habis ? new Date(habis).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "Tidak tersedia")}</ul>
       <p class="kecil">${esc(host)}. "Merespons" artinya server menjawab; browser tidak bisa membaca kode error seperti 404 atau 500.</p>`;
@@ -210,22 +210,22 @@ function alatPasangan(wadah) {
     const a = f.a.value.trim(), b = f.b.value.trim();
     if (!a || !b) return toast("Isi kedua nama dulu");
     tombol.disabled = true;
-    hasil.innerHTML = `<div class="hati">💗</div><p>Sedang menghitung...</p>`;
+    hasil.innerHTML = `<div class="hati">${ikon("hati")}</div><p>Sedang menghitung...</p>`;
     setTimeout(() => {
       // Nama yang sama selalu menghasilkan angka yang sama
       let h = 7;
       for (const c of (a + "&" + b).toLowerCase()) h = (h * 31 + c.codePointAt(0)) >>> 0;
       const n = 35 + (h % 66);
-      hasil.innerHTML = `<p>${esc(a)} ❤ ${esc(b)}</p><span class="persen">${n}%</span><div class="meter"><i style="--n:${n}%"></i></div><p>${n >= 80 ? "Cocok banget, gas terus!" : n >= 60 ? "Lumayan cocok, tinggal saling ngerti." : "Masih perlu banyak PDKT nih."}</p>`;
+      hasil.innerHTML = `<p>${esc(a)} ${ikon("hati")} ${esc(b)}</p><span class="persen">${n}%</span><div class="meter"><i style="--n:${n}%"></i></div><p>${n >= 80 ? "Cocok banget, gas terus!" : n >= 60 ? "Lumayan cocok, tinggal saling ngerti." : "Masih perlu banyak PDKT nih."}</p>`;
       tombol.disabled = false;
     }, 2200);
   };
 }
 
 async function halamanChecker() {
-  const alat = [["📶", "Cek ping", alatPing], ["🌐", "Cek website", alatWeb], ["💞", "Cek pasangan", alatPasangan]];
+  const alat = [["sinyal", "Cek ping", alatPing], ["globe", "Cek website", alatWeb], ["hati", "Cek pasangan", alatPasangan]];
   return {
-    html: `<h1>Checker</h1><div class="pilih">${alat.map(([ik, n], i) => `<button type="button" data-alat="${i}"><span>${ik}</span>${n}</button>`).join("")}</div><div id="alat"><p class="kecil">Pilih salah satu di atas.</p></div>`,
+    html: `<h1>Checker</h1><div class="pilih">${alat.map(([ik, n], i) => `<button type="button" data-alat="${i}"><span>${ikon(ik)}</span>${n}</button>`).join("")}</div><div id="alat"><p class="kecil">Pilih salah satu di atas.</p></div>`,
     pasang() {
       stopPing();
       document.querySelectorAll("[data-alat]").forEach((b) => (b.onclick = () => {
@@ -242,12 +242,86 @@ const menuSebelumChecker = pasangMenu;
 pasangMenu = (admin) => {
   if ($(".bawah")) return;
   menuSebelumChecker(admin);
-  $("#lembar").insertAdjacentHTML("beforeend", I("✔", "checker", "Checker"));
-  $("aside nav #logout").insertAdjacentHTML("beforebegin", I("✔", "checker", "Checker"));
+  $("#lembar").insertAdjacentHTML("beforeend", I("", "checker", "Checker"));
+  $("aside nav #logout").insertAdjacentHTML("beforebegin", I("", "checker", "Checker"));
   hiasMenu();
 };
 const jalankanSebelumChecker = jalankan;
 jalankan = (halaman) => {
   halaman.checker = halamanChecker;
+  if (!halaman.pengaturan) sambutan();
   return jalankanSebelumChecker(halaman);
 };
+
+Object.assign(P, {
+  lokasi: "M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 8a2 2 0 100 4 2 2 0 000-4z",
+  segar: "M20 11a8 8 0 10-2 6M20 4v7h-7", qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z",
+  putar: "M7 4l13 8-13 8z", ulang: "M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3",
+  tutup: "M6 6l12 12M18 6L6 18", kembali: "M19 12H5M11 6l-6 6 6 6", hapus: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+  mata: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z",
+  hati: "M12 20S3 14.500 3 8.500A4.500 4.500 0 0112 6a4.500 4.500 0 019 2.500C21 14.500 12 20 12 20z",
+  sinyal: "M4 20v-4M9 20v-8M14 20V8M19 20V4", globe: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  cerah: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
+  cerahawan: "M8 3v2M3 8h2M4.500 4.500L6 6M8 11a4 4 0 117-4M8 20a4 4 0 010-8 5 5 0 019.500 1A3.500 3.500 0 0117 20z",
+  awan: "M7 19a5 5 0 010-10 6 6 0 0111.500 2A4 4 0 0117 19z", kabut: "M4 8h16M3 12h18M5 16h14",
+  hujan: "M7 15a4 4 0 010-8 6 6 0 0111 1 3.500 3.500 0 01-1 7zM8 18l-1 3M13 18l-1 3M18 18l-1 3",
+  salju: "M12 3v18M4 7.500l16 9M20 7.500l-16 9", petir: "M7 15a4 4 0 010-8 6 6 0 0111 1 3.500 3.500 0 01-1 7M13 12l-3 5h4l-3 5",
+});
+
+/* ---------- DATA ADMIN & SAMBUTAN (tabel konten) ---------- */
+// Data pribadi sengaja kosong di kode; baris kosong tidak ditampilkan
+const BAWAAN = {
+  admin: { foto: "https://cdn.zass.in/RwYLelF352.jpg", nama: "M. Nizar Ali", lahir: "", sd: "", smp: "", kelas: "", mapel: "Fiqih, TIK, PJOK", alamat: "" },
+  sambutan: {
+    satu: "Di website ini kamu bisa jual beli produk digital.\nAda juga fitur yang membantu kehidupan sehari-hari, seperti cuaca, waktu shalat, dan checker.",
+    dua: "Admin Nizar hanya online pada:\n\nTanggal 21 Desember - 30 Desember\nPuasa ke-20 hingga 4 hari setelah Hari Raya Idul Fitri\n9 hari sebelum Juli hingga 5 Juli\n\nDi luar jadwal itu admin berada di pondok.",
+  },
+};
+const LABEL = { foto: "Link foto", nama: "Nama lengkap", lahir: "Lahir", sd: "Sekolah dasar", smp: "Sekolah menengah pertama", kelas: "Kelas", mapel: "Mapel paling disukai", alamat: "Alamat pondok", satu: "Teks langkah 1", dua: "Teks langkah 2" };
+
+async function konten(kunci) {
+  try {
+    const { data } = await db.from("konten").select("isi").eq("kunci", kunci).maybeSingle();
+    return { ...BAWAAN[kunci], ...data?.isi };
+  } catch (e) { return { ...BAWAAN[kunci] }; }
+}
+
+const formKonten = (kunci, judul, isi) => `<form class="kartu" data-konten="${kunci}"><h2>${judul}</h2>${Object.keys(BAWAAN[kunci]).map((k) =>
+  `<label>${LABEL[k]}${["satu", "dua", "alamat"].includes(k) ? `<textarea name="${k}" rows="5">${esc(isi[k])}</textarea>` : `<input name="${k}" value="${esc(isi[k])}">`}</label>`).join("")}<button>Simpan</button></form>`;
+
+async function halamanInfo(admin) {
+  const [a, s] = await Promise.all([konten("admin"), admin ? konten("sambutan") : null]);
+  return {
+    html: `<h1>Data admin</h1><article class="kartu biodata">${aman(a.foto) ? `<img src="${aman(a.foto)}" alt="Foto admin">` : ""}<dl>${Object.keys(BAWAAN.admin)
+      .filter((k) => k !== "foto" && a[k]).map((k) => `<dt>${LABEL[k]}</dt><dd>${esc(a[k])}</dd>`).join("")}</dl></article>
+      <a class="tombol" target="_blank" rel="noopener" href="${wa("Halo admin")}">Chat WhatsApp</a>
+      ${admin ? formKonten("admin", "Ubah data admin (terlihat semua orang)", a) + formKonten("sambutan", "Ubah halaman sambutan", s) : ""}`,
+    pasang() {
+      document.querySelectorAll("[data-konten]").forEach((f) => (f.onsubmit = async (e) => {
+        e.preventDefault();
+        await ambil(db.from("konten").upsert({ kunci: f.dataset.konten, isi: Object.fromEntries(new FormData(f)) }));
+        toast("Disimpan");
+      }));
+    },
+  };
+}
+
+async function sambutan() {
+  if (sessionStorage.getItem("nizar-intro")) return;
+  document.body.insertAdjacentHTML("beforeend", `<div id="intro"><div class="kartu"><p class="kecil" id="in-no"></p><h2 id="in-judul"></h2><p id="in-teks">Memuat...</p><button type="button" id="in-lanjut" disabled></button></div></div>`);
+  const isi = await konten("sambutan");
+  let n = 0;
+  const tampil = () => {
+    $("#in-no").textContent = `Langkah ${n + 1} dari 2`;
+    $("#in-judul").textContent = n ? "Jadwal online admin" : "Selamat datang";
+    $("#in-teks").textContent = n ? isi.dua : isi.satu;
+    $("#in-lanjut").textContent = n ? "Masuk ke beranda" : "Lanjut";
+    $("#in-lanjut").disabled = false;
+  };
+  $("#in-lanjut").onclick = () => {
+    if (!n) { n = 1; return tampil(); }
+    sessionStorage.setItem("nizar-intro", "1");
+    $("#intro").remove();
+  };
+  tampil();
+}
