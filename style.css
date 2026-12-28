@@ -307,3 +307,6 @@ button.bahaya {
     background-position: -200% 0;
   }
 }
+img.logo{object-fit:cover;border-radius:50%}
+.wadah img{position:relative;width:76px;height:76px;object-fit:cover;border-radius:50%}
+.banner{display:block;width:100%;height:auto;border:2px solid var(--t);border-radius:8px;margin-bottom:14px}
