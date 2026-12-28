@@ -50,7 +50,7 @@ async function muatSosial(admin) {
   if (!$("#cerita")) return;
   $("#cerita").innerHTML = (s.data || []).map((c) => `<article class="kartu cerita"><b>${esc(c.username)}</b><p class="kecil">${tgl(c.created_at)} · hilang <span data-w="${c.created_at}">${sisa(c.created_at)}</span></p>
     ${c.media ? (c.video ? `<video src="${aman(c.media)}" controls playsinline></video>` : `<img src="${aman(c.media)}" alt="">`) : ""}<p>${esc(c.deskripsi)}</p>
-    ${admin || c.user_id === user.id ? `<button class="bahaya" data-hs="${c.id}">Hapus</button>` : ""}</article>`).join("") || `<p class="kecil">Belum ada status.</p>`;
+    ${admin || c.user_id === user?.id ? `<button class="bahaya" data-hs="${c.id}">Hapus</button>` : ""}</article>`).join("") || `<p class="kecil">Belum ada status.</p>`;
   $("#sosmed").innerHTML = (m.data || []).map((x) => `<div class="kartu baris"><a class="tombol" target="_blank" rel="noopener" href="${aman(x.url)}">${esc(x.jenis)}</a>
     ${admin ? `<label class="cek"><input type="checkbox" data-pub="${x.id}" ${x.publik ? "checked" : ""}> Member bisa lihat</label><button class="bahaya" data-hm="${x.id}">Hapus</button>` : ""}</div>`).join("");
   const aksi = async (q) => { await ambil(q); muatSosial(admin); };
@@ -73,6 +73,7 @@ if (typeof beranda === "function") {
         saluran ||= db.channel("sosial").on("postgres_changes", { event: "*", schema: "public", table: "stories" }, () => muatSosial(admin)).on("postgres_changes", { event: "*", schema: "public", table: "sosmed" }, () => muatSosial(admin)).subscribe();
         $("#fs").onsubmit = async (e) => {
           e.preventDefault();
+          if (!cekAkses("membagikan status")) return;
           const f = e.target.elements, file = f.file.files[0], tombol = e.target.querySelector("button");
           tombol.disabled = true;
           try {
