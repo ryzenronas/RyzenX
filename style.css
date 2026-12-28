@@ -374,3 +374,13 @@ body:has(#pemutar:not([hidden])) main{padding-bottom:240px}
 .grafik{display:flex;align-items:flex-end;gap:3px;height:70px;margin:12px 0}.grafik i{flex:1;background:#22d3a6;border-radius:3px;transition:height .3s}
 .jodoh{text-align:center;margin:12px 0}.hati{font-size:56px;animation:denyut .5s ease-in-out infinite alternate}.persen{font-size:48px}.meter{height:12px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;width:var(--n);background:linear-gradient(90deg,#ff6b9d,#ffb36b);animation:isi 1.2s ease-out}@keyframes isi{from{width:0}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#lembar a{opacity:1}}
+
+/* Ikon, ringkasan, data admin, sambutan */
+button .ik,.tombol .ik,.tautan .ik,p .ik,span>.ik{vertical-align:middle;width:18px;height:18px}
+.kartu.ringkas{padding:11px 14px;margin-bottom:10px}.ringkas h2{margin:0 0 4px}.ringkas button{margin:0;padding:7px 11px}
+.c-utama{gap:10px}.c-utama .ik{width:28px;height:28px}
+.mendatar{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px;text-align:center}.mendatar li{display:grid;gap:2px;padding:7px 0;border-radius:12px;background:#ffffff0d;min-width:0}.mendatar span{font-size:8px}.mendatar b{font-size:11px}.mendatar .berikut{background:#22d3a645}
+.pilih span>.ik{width:28px;height:28px}.hati .ik{width:56px;height:56px;color:#ff6b9d;fill:currentColor}
+.kartu.biodata{display:grid;grid-template-columns:40% 1fr;gap:12px;align-items:start;padding:12px}.kartu.biodata img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px}.biodata dt{font-size:8px;color:#a7c4bb}.biodata dd{font-size:10px;margin-bottom:7px}
+.kartu.lagu{display:grid;grid-template-columns:60px 1fr;gap:10px}.lagu-aksi{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+#intro{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:20px;background:#0a0b10f2;overflow:auto}#intro .kartu{width:100%;max-width:400px;text-align:center}#in-teks{white-space:pre-line;margin:10px 0 16px}
