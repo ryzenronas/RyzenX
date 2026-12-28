@@ -9,7 +9,7 @@ function pasangMenu(admin) {
   <aside><div class="profil" id="profil"></div><nav>
     ${I("👤", "akun", "My Profile")}${I("🧾", "pesanan", "Riwayat")}${admin ? I("👥", "member", "Member") + I("💳", "pengaturan", "Pembayaran") : I("🛒", "keranjang", "Keranjang") + I("🎧", "bantuan", "Bantuan")}
     <a href="#" id="logout"><i>🚪</i>Logout</a></nav></aside>
-  <div id="lembar" hidden>${I("⚙️", "generator", "Generator")}${I("⬇️", "downloader", "Downloader")}${I("🎵", "backsound", "Pilih Backsound")}
+  <div id="lembar" hidden>${I("⚙️", "generator", "Generator")}${I("⬇️", "downloader", "Downloader")}${I("🎵", "backsound", "Pilih Backsound")}${I("☁", "upload", "Upload CDN")}${I("◐", "tampilan", "Tampilan")}
     <small>${admin ? "ADD FOR WEB" : "LAINNYA"}</small>${I("⭐", "testimoni", "Testimoni")}${I("📦", "produk", "Produk")}</div>
   <nav class="bawah">${I("🏠", "home", "Beranda")}${I("📦", "produk", "Produk")}<button id="plus" aria-label="Lainnya">+</button>${I("⭐", "testimoni", "Testimoni")}${I("ℹ️", "info", "Info")}</nav>`);
   const tutup = () => { document.body.classList.remove("samping"); $("#lembar").hidden = $("#tirai").hidden = true; };
