@@ -241,6 +241,7 @@ function jalankan(halaman) {
   halaman.generator = () => halamanGenerator(admin);
   halaman.downloader = halamanDownloader;
   halaman.akun = halamanAkun;
+  halaman.upload = halamanUpload;
 
   halaman.backsound = () =>
     halamanBacksound();
@@ -271,6 +272,7 @@ function jalankan(halaman) {
         "generator",
         "downloader",
         "backsound",
+        "upload",
         "keranjang",
         "pesanan",
         "akun",
