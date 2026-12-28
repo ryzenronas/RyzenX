@@ -18,7 +18,17 @@ function tutupLoader() {
 }
 
 $("#loader").innerHTML =
-  `<div class="wadah"><div class="air"></div><b>N</b></div><p>${esc(CONFIG.namaToko)}</p>`;
+  `<div class="wadah"><div class="air"></div><img src="${CONFIG.logo}" alt=""></div><p>${esc(CONFIG.namaToko)}</p>`;
+
+// Ganti logo bawaan dengan logo toko
+document.querySelectorAll("svg.logo").forEach((s) => {
+  const img = new Image();
+  img.src = CONFIG.logo;
+  img.alt = CONFIG.namaToko;
+  img.className = "logo";
+  s.replaceWith(img);
+});
+const banner = () => `<img class="banner" src="${CONFIG.banner}" alt="Banner ${esc(CONFIG.namaToko)}">`;
 
 let waktuToast;
 function toast(teks) {
