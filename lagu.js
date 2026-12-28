@@ -29,8 +29,8 @@ function pemutar() {
   if ($("#pemutar")) return $("#pemutar");
   document.body.insertAdjacentHTML("beforeend", `<div id="pemutar" hidden>
     <img id="pm-thumb" alt=""><div class="pm-isi"><b id="pm-judul"></b><audio id="pm-audio" controls></audio></div>
-    <button type="button" id="pm-ulang" class="garis" aria-pressed="false">🔁 Ulangi</button>
-    <button type="button" id="pm-tutup" class="garis" aria-label="Tutup">✕</button></div>`);
+    <button type="button" id="pm-ulang" class="garis" aria-pressed="false">${ikon("ulang")} Ulangi</button>
+    <button type="button" id="pm-tutup" class="garis" aria-label="Tutup">${ikon("tutup")}</button></div>`);
   $("#pm-ulang").onclick = () => {
     const a = $("#pm-audio");
     a.loop = !a.loop;
@@ -80,7 +80,7 @@ async function halamanBacksound() {
     <img src="${aman(l.thumbnail) || CONFIG.logo}" alt="">
     <div><b>${esc(l.judul)}</b><p class="kecil">${esc(l.pengunggah)}${l.status === "request" ? " · menunggu persetujuan" : l.status === "pribadi" ? " · hanya kamu" : ""}</p></div>
     <div class="lagu-aksi">
-      <button type="button" data-putar="${l.id}">▶ Putar</button>
+      <button type="button" data-putar="${l.id}">${ikon("putar")} Putar</button>
       ${admin && l.status === "request" ? `<button type="button" data-setuju="${l.id}">Setujui</button>` : ""}
       ${admin || (l.user_id === saya.id && l.status !== "publik")
         ? `<button type="button" class="garis" data-ubah="${l.id}">Ubah</button><button type="button" class="bahaya" data-buang="${l.id}">Hapus</button>` : ""}
