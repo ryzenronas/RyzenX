@@ -17,9 +17,9 @@ async function berita() {
 }
 async function beranda(asli, admin) {
   const [h, b, { data: { user } }] = await Promise.all([asli(), berita(), db.auth.getUser()]);
-  const nama = user.user_metadata?.username || user.email.split("@")[0];
+  const nama = user?.user_metadata?.username || user?.email.split("@")[0] || "Tamu";
   return {
-    html: `${banner()}<section class="kartu sapa"><img src="${aman(user.user_metadata?.foto) || CONFIG.logo}" alt=""><div>Halo,<h2>${esc(nama)}</h2><span class="lencana">${admin ? "ADMIN" : "MEMBER"}</span></div></section>
+    html: `${banner()}<section class="kartu sapa"><img src="${aman(user?.user_metadata?.foto) || CONFIG.logo}" alt=""><div>Halo,<h2>${esc(nama)}</h2><span class="lencana">${!user ? "TAMU" : admin ? "ADMIN" : "MEMBER"}</span></div></section>
       <p class="kartu" id="waktu">${new Date().toLocaleString("id-ID")}</p>${h.html.replace(/<img class="banner"[^>]*>/, "")}<h2>Berita Terkini · Antara News</h2><div class="geser">${b}</div>`,
     pasang: h.pasang,
   };
@@ -160,5 +160,4 @@ async function halamanAkun() {
     },
   };
 }
-const statis = (html) => async () => ({ html });
  
