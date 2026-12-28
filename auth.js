@@ -31,6 +31,7 @@ async function masuk(email, password) {
   });
 
   if (error) throw error;
+  sessionStorage.removeItem("ryzen_guest");
 }
 
 kirim("#form-login", async (d) => {
@@ -88,6 +89,7 @@ kirim("#form-register", async (d) => {
   if (error) throw error;
 
   if (data.session) {
+    sessionStorage.removeItem("ryzen_guest");
     location.replace("index.html");
   } else {
     toast("Akun dibuat. Silakan cek email untuk konfirmasi.");
