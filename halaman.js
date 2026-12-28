@@ -3,7 +3,7 @@ let cacheBerita = { waktu: 0, html: "" };
 async function berita() {
   if (Date.now() - cacheBerita.waktu < 300000) return cacheBerita.html;
   try {
-    const r = await fetch("/berita.xml");
+    const r = await fetch("/berita.xml?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw 0;
     const x = new DOMParser().parseFromString(await r.text(), "text/xml");
     const html = [...x.querySelectorAll("item")].slice(0, 8).map((i) => {
@@ -19,8 +19,20 @@ async function beranda(asli, admin) {
   const [h, b, { data: { user } }] = await Promise.all([asli(), berita(), db.auth.getUser()]);
   const nama = user?.user_metadata?.username || user?.email.split("@")[0] || "Tamu";
   return {
-    html: `${banner()}<section class="profil-video"><video src="https://cdn.zass.in/TrO1wj7INC.mp4" autoplay muted loop playsinline></video><div class="sapa"><img src="${aman(user?.user_metadata?.foto) || CONFIG.logo}" alt=""><div>Halo,<h2>${esc(nama)}</h2><span class="lencana">${!user ? "TAMU" : admin ? "ADMIN" : "MEMBER"}</span><p id="waktu">${new Date().toLocaleString("id-ID")}</p></div></div></section>${h.html.replace(/<img class="banner"[^>]*>/, "")}<h2>Berita Terkini · Antara News</h2><div class="geser">${b}</div>`,
-    pasang: h.pasang,
+    html: `${banner()}<section class="profil-video"><div class="sapa"><img src="${aman(user?.user_metadata?.foto) || CONFIG.logo}" alt=""><div>Halo,<h2>${esc(nama)}</h2><span class="lencana">${!user ? "TAMU" : admin ? "ADMIN" : "MEMBER"}</span><p id="waktu">${new Date().toLocaleString("id-ID")}</p></div></div></section>${h.html.replace(/<img class="banner"[^>]*>/, "")}<div class="baris"><h2>Berita Terkini · Antara News</h2><button type="button" class="garis" id="segar">${ikon("segar")} Refresh</button></div><div class="geser" id="berita">${b}</div>`,
+    pasang() {
+      h.pasang?.();
+      $("#segar").onclick = async (e) => {
+        const tombol = e.currentTarget;
+        tombol.disabled = true;
+        const lama = cacheBerita.html;
+        cacheBerita.waktu = 0;
+        const baru = await berita();
+        if ($("#berita")) $("#berita").innerHTML = baru;
+        toast(!cacheBerita.waktu ? "Berita gagal diambil" : baru === lama ? "Belum ada berita yang lebih baru" : "Berita diperbarui");
+        tombol.disabled = false;
+      };
+    },
   };
 }
 setInterval(() => { const w = $("#waktu"); if (w) w.textContent = new Date().toLocaleString("id-ID"); }, 1000);
@@ -31,8 +43,8 @@ async function halamanGenerator(admin) {
     html: `<h1>Generator</h1>${trx}
     <form id="panjang" class="kartu"><h2>Long Text</h2><label>Kata<input name="k" required></label><label>Jumlah baris<input name="j" type="number" min="1" required></label><button>Buat</button></form>
     <div id="hasil"></div>
-    <a class="kartu tautan" href="#qr">🔳 Buat QR dari link, foto, atau video</a>
-    <a class="kartu tautan" href="#upload">☁️ Upload file jadi link</a>`,
+    <a class="kartu tautan" href="#qr">${ikon("qr")} Buat QR dari link, foto, atau video</a>
+    <a class="kartu tautan" href="#upload">${ikon("upload")} Upload file jadi link</a>`,
     pasang() {
       const tampil = (teks) => {
         $("#hasil").innerHTML = `<div class="kartu"><textarea rows="10" readonly></textarea><button id="salin">Salin</button></div>`;
@@ -42,7 +54,7 @@ async function halamanGenerator(admin) {
       if (admin) $("#trx").onsubmit = (e) => {
         e.preventDefault();
         const f = e.target.elements;
-        tampil(`╭━━━〔 ✅ *TRX DONE* ✅ 〕━━━╮\n\nTerima Kasih Telah Mempercayai\n👑 *NIZAR STORE* 👑\n\n📦 *Nama Barang :* ${f.n.value}\n📋 *Spek Barang :* ${f.s.value}\n💰 *Harga :* ${f.h.value}\n\n╰━━━━━━━━━━━━━━━━━━╯\n\n⚠️ *NO REFF!*\n🛡️ *Garansi Jika Kendala : 3 AHAD*\n\nBy : *NIZAR STORE*\n🌐 https://nizarrrnsstore.netlify.app\n\n🔥 *Ditunggu Next Ordernya!* 🔥`);
+        tampil(`╭━━━〔 *TRX DONE* 〕━━━╮\n\nTerima Kasih Telah Mempercayai\n*NIZAR STORE* \n\n*Nama Barang :* ${f.n.value}\n*Spek Barang :* ${f.s.value}\n*Harga :* ${f.h.value}\n\n╰━━━━━━━━━━━━━━━━━━╯\n\n*NO REFF!*\n*Garansi Jika Kendala : 3 AHAD*\n\nBy : *NIZAR STORE*\nhttps://nizarrrnsstore.netlify.app\n\n*Ditunggu Next Ordernya!* `);
       };
       $("#panjang").onsubmit = (e) => {
         e.preventDefault();
@@ -97,7 +109,7 @@ async function halamanDownloader() {
 async function halamanUpload() {
   return {
     html: `<section class="dl-head"><span class="eyebrow">CLOUD STORAGE</span><h1>UPLOAD FILE</h1><p>Unggah file dan dapatkan tautan CDN.</p></section>
-      <section class="kartu cdn-card"><form id="cdn-form"><label class="drop-zone" id="cdn-drop"><input id="cdn-file" name="file" type="file" required><span class="drop-symbol">⇧</span><b>Drag file ke sini</b><small>atau ketuk untuk memilih file dari perangkat</small><span id="cdn-name" class="cdn-name">Belum ada file dipilih</span></label><button class="dl-submit" type="submit">UPLOAD</button><div class="upload-track" id="cdn-track" hidden><i></i></div><p id="cdn-status" class="dl-status">File akan diunggah otomatis setelah tombol Upload ditekan.</p><div id="cdn-result"></div></form></section>`,
+      <section class="kartu cdn-card"><form id="cdn-form"><label class="drop-zone" id="cdn-drop"><input id="cdn-file" name="file" type="file" required><span class="drop-symbol">${ikon("upload")}</span><b>Drag file ke sini</b><small>atau ketuk untuk memilih file dari perangkat</small><span id="cdn-name" class="cdn-name">Belum ada file dipilih</span></label><button class="dl-submit" type="submit">UPLOAD</button><div class="upload-track" id="cdn-track" hidden><i></i></div><p id="cdn-status" class="dl-status">File akan diunggah otomatis setelah tombol Upload ditekan.</p><div id="cdn-result"></div></form></section>`,
     pasang() {
       const input = $("#cdn-file"), drop = $("#cdn-drop"), form = $("#cdn-form");
       const showFile = () => { $("#cdn-name").textContent = input.files[0]?.name || "Belum ada file dipilih"; };
