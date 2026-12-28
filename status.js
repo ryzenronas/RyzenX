@@ -33,19 +33,6 @@ beranda = async (asli, admin) => {
     html: h.html,
     pasang() {
       h.pasang?.();
-      const v = $(".profil-video>video");
-      if (!v) return;
-      const bingkai = document.createElement("div");
-      bingkai.className = "bingkai";
-      v.before(bingkai);
-      bingkai.innerHTML = `<button type="button" class="suara">🔇 Suara</button>`;
-      bingkai.prepend(v);
-      v.play().catch(() => {});
-      bingkai.lastChild.onclick = (e) => {
-        v.muted = !v.muted;
-        e.target.textContent = v.muted ? "🔇 Suara" : "🔊 Suara";
-        v.play().catch(() => {});
-      };
       $("#fs [name=deskripsi]")?.removeAttribute("required");
     },
   };
@@ -102,12 +89,10 @@ muatSosial = async (admin) => {
 // Tampilan layar penuh
 function lihatStatus(daftar, nama, user, admin) {
   $("#lihat")?.remove();
-  const profil = $(".profil-video video");
-  if (profil) { profil.muted = true; const t = $(".suara"); if (t) t.textContent = "🔇 Suara"; }
 
   document.body.insertAdjacentHTML("beforeend", `<div id="lihat">
     <div class="lh-bar">${daftar.map(() => "<i><b></b></i>").join("")}</div>
-    <div class="lh-atas"><button type="button" id="lh-balik">←</button><div><b>${esc(nama)}</b><p class="kecil" id="lh-waktu"></p></div><button type="button" id="lh-hapus">🗑️</button></div>
+    <div class="lh-atas"><button type="button" id="lh-balik">${ikon("kembali")}</button><div><b>${esc(nama)}</b><p class="kecil" id="lh-waktu"></p></div><button type="button" id="lh-hapus">${ikon("hapus")}</button></div>
     <div class="lh-media" id="lh-media"></div>
     <div class="lh-bawah"><p id="lh-teks"></p><p class="lh-lihat" id="lh-jumlah"></p></div></div>`);
 
@@ -153,7 +138,7 @@ function lihatStatus(daftar, nama, user, admin) {
     // Jumlah dilihat (butuh tabel story_views, kalau belum ada diabaikan)
     if (milik) {
       db.from("story_views").select("*", { count: "exact", head: true }).eq("story_id", String(c.id))
-        .then(({ count, error }) => { if (!error && daftar[n] === c && $("#lh-jumlah")) $("#lh-jumlah").textContent = `👁 ${count}x dilihat`; });
+        .then(({ count, error }) => { if (!error && daftar[n] === c && $("#lh-jumlah")) $("#lh-jumlah").innerHTML = `${ikon("mata")} ${Number(count)}x dilihat`; });
     } else if (user) {
       db.from("story_views").upsert({ story_id: String(c.id), viewer_id: user.id }, { ignoreDuplicates: true }).then(() => {});
     }
