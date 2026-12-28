@@ -17,8 +17,7 @@ function tutupLoader() {
   setTimeout(() => $("#loader").classList.add("selesai"), Math.max(0, 1800 - (Date.now() - mulai)));
 }
 
-$("#loader").innerHTML =
-  `<div class="wadah"><div class="air"></div><img src="${CONFIG.logo}" alt=""></div><p>${esc(CONFIG.namaToko)}</p>`;
+$("#loader").innerHTML = `<div class="orbit"><img src="${CONFIG.logo}" alt=""></div><p>${esc(CONFIG.namaToko)}</p><div class="titik"><i></i><i></i><i></i></div>`;
 
 // Ganti logo bawaan dengan logo toko
 document.querySelectorAll("svg.logo").forEach((s) => {
@@ -87,6 +86,14 @@ async function beriNomor(orders) {
 function jalankan(halaman) {
   halaman.testimoni = () => halamanTestimoni(!!halaman.pengaturan);
   halaman.qr = halamanQr;
+  const admin = !!halaman.pengaturan, asli = halaman.home;
+  halaman.home = () => beranda(asli, admin);
+  halaman.generator = () => halamanGenerator(admin);
+  halaman.downloader = halamanDownloader;
+  halaman.akun = halamanAkun;
+  halaman.backsound = statis(`<h1>Pilih Backsound</h1><p class="kartu">Coming soon 🎵</p>`);
+  halaman.info = statis(`<h1>Info</h1><div class="kartu"><h2>${esc(CONFIG.namaToko)}</h2><p>Top up, produk digital, dan lainnya.</p><a class="tombol" target="_blank" href="${wa("Halo admin")}">Chat WhatsApp</a></div>`);
+  pasangMenu(admin);
   let urutan = 0,
     terakhir;
   async function render() {
