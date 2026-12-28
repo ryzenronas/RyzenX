@@ -246,16 +246,7 @@ function jalankan(halaman) {
   halaman.backsound = () =>
     halamanBacksound();
 
-  halaman.info = statis(`
-    <h1>Info</h1>
-    <div class="kartu">
-      <h2>${esc(CONFIG.namaToko)}</h2>
-      <p>Top up, produk digital, dan lainnya.</p>
-      <a class="tombol" target="_blank" href="${wa("Halo admin")}">
-        Chat WhatsApp
-      </a>
-    </div>
-  `);
+  halaman.info = () => halamanInfo(!!halaman.pengaturan);
 
   pasangMenu(admin);
 
