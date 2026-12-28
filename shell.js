@@ -10,7 +10,7 @@ function pasangMenu(admin) {
 
   $("header").insertAdjacentHTML(
     "afterbegin",
-    `<button id="buka" aria-label="Menu">☰</button>`
+    `<button id="buka" aria-label="Menu"></button>`
   );
 
   document.body.insertAdjacentHTML("beforeend", `
@@ -20,36 +20,36 @@ function pasangMenu(admin) {
       <div class="profil" id="profil"></div>
 
       <nav>
-        ${I("👤", "akun", "My Profile")}
-        ${I("🧾", "pesanan", "Riwayat")}
+        ${I("", "akun", "My Profile")}
+        ${I("", "pesanan", "Riwayat")}
 
         ${
           admin
-            ? I("👥", "member", "Member") +
-              I("💳", "pengaturan", "Pembayaran")
-            : I("🛒", "keranjang", "Keranjang") +
-              I("🎧", "bantuan", "Bantuan")
+            ? I("", "member", "Member") +
+              I("", "pengaturan", "Pembayaran")
+            : I("", "keranjang", "Keranjang") +
+              I("", "bantuan", "Bantuan")
         }
 
         <a href="#" id="logout">
-          <i>🚪</i>Logout
+          <i></i>Logout
         </a>
       </nav>
     </aside>
 
     <div id="lembar" hidden>
-      ${I("⚙️", "generator", "Generator")}
-      ${I("⬇️", "downloader", "Downloader")}
-      ${I("🎵", "backsound", "BackSound")}
-      ${I("⬆️", "upload", "Upload")}
+      ${I("", "generator", "Generator")}
+      ${I("", "downloader", "Downloader")}
+      ${I("", "backsound", "BackSound")}
+      ${I("", "upload", "Upload")}
     </div>
 
     <nav class="bawah">
-      ${I("🏠", "home", "Beranda")}
-      ${I("📦", "produk", "Produk")}
+      ${I("", "home", "Beranda")}
+      ${I("", "produk", "Produk")}
       <button id="plus" aria-label="Lainnya">+</button>
-      ${I("⭐", "testimoni", "Testimoni")}
-      ${I("ℹ️", "info", "Info")}
+      ${I("", "testimoni", "Testimoni")}
+      ${I("", "info", "Info")}
     </nav>
   `);
 
