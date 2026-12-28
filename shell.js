@@ -41,6 +41,7 @@ function pasangMenu(admin) {
       ${I("⚙️", "generator", "Generator")}
       ${I("⬇️", "downloader", "Downloader")}
       ${I("🎵", "backsound", "BackSound")}
+      ${I("⬆️", "upload", "Upload")}
     </div>
 
     <nav class="bawah">
