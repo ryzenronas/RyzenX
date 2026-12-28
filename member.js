@@ -35,7 +35,7 @@
     async home() {
       const [p, o] = await Promise.all([produk(), ambil(db.from("orders").select("status"))]);
       return {
-        html: `<h1>Halo, ${esc(saya.username)}</h1><p class="kecil" id="jam">${new Date().toLocaleString("id-ID")}</p>
+        html: `${banner()}<h1>Halo, ${esc(saya.username)}</h1><p class="kecil" id="jam">${new Date().toLocaleString("id-ID")}</p>
         <div class="grid"><div class="kartu">Produk tersedia<span class="angka">${p.length}</span></div>
         <div class="kartu">Pesanan saya<span class="angka">${o.length}</span></div>
         <div class="kartu">Menunggu bayar<span class="angka">${o.filter((x) => x.status === "menunggu").length}</span></div></div>
