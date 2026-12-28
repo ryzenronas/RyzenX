@@ -2,7 +2,7 @@
 const P = {
   home: "M3 11 12 3l9 8M5 10v10h14V10", produk: "M12 3 21 8v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8", testimoni: "m12 3 3 6 6 1-4.5 4 1 6-5.500-3-5.5 3 1-6L3 10l6-1z",
   info: "M12 8h0M12 11v6M12 3a9 9 0 100 18 9 9 0 000-18z", generator: "M13 3 4 14h7l-1 7 9-11h-7z", downloader: "M12 3v12m-5-5 5 5 5-5M4 21h16",
-  backsound: "M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm11-2a3 3 0 11-6 0 3 3 0 016 0z", akun: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
+  backsound: "M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm11-2a3 3 0 11-6 0 3 3 0 016 0z", upload: "M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3", tampilan: "M12 3v18M3 12h18", akun: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
   pesanan: "M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6", member: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-6 12-6 12 0M16 5a3 3 0 010 6M17 15c3 0 4 2 4 5",
   pengaturan: "M3 6h18v12H3zM3 10h18", keranjang: "M3 4h2l2 11h11l2-8H6M9 20h0M17 20h0", bantuan: "M4 13v-1a8 8 0 0116 0v1M4 13h3v6H4zm13 0h3v6h-3z",
   logout: "M10 4H4v16h6M15 8l4 4-4 4M19 12H9", menu: "M4 7h16M4 12h16M4 17h10", plus: "M12 5v14M5 12h14",
