@@ -19,8 +19,7 @@ async function beranda(asli, admin) {
   const [h, b, { data: { user } }] = await Promise.all([asli(), berita(), db.auth.getUser()]);
   const nama = user?.user_metadata?.username || user?.email.split("@")[0] || "Tamu";
   return {
-    html: `${banner()}<section class="kartu sapa"><img src="${aman(user?.user_metadata?.foto) || CONFIG.logo}" alt=""><div>Halo,<h2>${esc(nama)}</h2><span class="lencana">${!user ? "TAMU" : admin ? "ADMIN" : "MEMBER"}</span></div></section>
-      <p class="kartu" id="waktu">${new Date().toLocaleString("id-ID")}</p>${h.html.replace(/<img class="banner"[^>]*>/, "")}<h2>Berita Terkini · Antara News</h2><div class="geser">${b}</div>`,
+    html: `${banner()}<section class="profil-video"><video src="https://cdn.zass.in/TrO1wj7INC.mp4" autoplay muted loop playsinline></video><div class="sapa"><img src="${aman(user?.user_metadata?.foto) || CONFIG.logo}" alt=""><div>Halo,<h2>${esc(nama)}</h2><span class="lencana">${!user ? "TAMU" : admin ? "ADMIN" : "MEMBER"}</span><p id="waktu">${new Date().toLocaleString("id-ID")}</p></div></div></section>${h.html.replace(/<img class="banner"[^>]*>/, "")}<h2>Berita Terkini · Antara News</h2><div class="geser">${b}</div>`,
     pasang: h.pasang,
   };
 }
@@ -33,7 +32,7 @@ async function halamanGenerator(admin) {
     <form id="panjang" class="kartu"><h2>Long Text</h2><label>Kata<input name="k" required></label><label>Jumlah baris<input name="j" type="number" min="1" required></label><button>Buat</button></form>
     <div id="hasil"></div>
     <a class="kartu tautan" href="#qr">🔳 Buat QR dari link, foto, atau video</a>
-    <a class="kartu tautan" href="https://cdn.zass.in/" target="_blank" rel="noopener">☁️ Upload file ke cdn.zass.in</a>`,
+    <a class="kartu tautan" href="#upload">☁️ Upload file jadi link</a>`,
     pasang() {
       const tampil = (teks) => {
         $("#hasil").innerHTML = `<div class="kartu"><textarea rows="10" readonly></textarea><button id="salin">Salin</button></div>`;
