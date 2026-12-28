@@ -37,9 +37,7 @@
       return {
         html: `<div class="grid"><div class="kartu">Produk tersedia<span class="angka">${p.length}</span></div>
         <div class="kartu">Pesanan saya<span class="angka">${o.length}</span></div>
-        <div class="kartu">Menunggu bayar<span class="angka">${o.filter((x) => x.status === "menunggu").length}</span></div></div>
-        <h2>Produk terbaru</h2><div class="grid">${p.slice(0, 4).map(kartu).join("")}</div>`,
-        pasang: pasangBeli,
+        <div class="kartu">Menunggu bayar<span class="angka">${o.filter((x) => x.status === "menunggu").length}</span></div></div>`,
       };
     },
     async produk() {
