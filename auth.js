@@ -7,7 +7,7 @@ function kirim(id, aksi) {
   form.onsubmit = async (e) => {
     e.preventDefault();
 
-    const tombol = form.querySelector("button[type=submit]");
+    const tombol = form.querySelector("button:not([type=button])");
     tombol.disabled = true;
 
     try {
@@ -77,6 +77,8 @@ kirim("#form-register", async (d) => {
   if (cek.data) {
     throw new Error("Username sudah dipakai.");
   }
+
+  toast("Mendaftarkan akun...");
 
   const { data, error } = await db.auth.signUp({
     email: d.email,
