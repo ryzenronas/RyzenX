@@ -1,22 +1,4 @@
 tutupLoader();
-$(".auth").insertAdjacentHTML("afterbegin", banner());
-
-// Bot sambutan di halaman login
-if ($("#form-login")) {
-  const jam = new Date().getHours();
-  const salam = jam < 11 ? "pagi" : jam < 15 ? "siang" : jam < 18 ? "sore" : "malam";
-  const kotak = document.createElement("div");
-  kotak.className = "bot";
-  $("#form-login").before(kotak);
-  [
-    `Selamat ${salam}! 👋`,
-    `Aku bot ${CONFIG.namaToko}.`,
-    "Masuk dulu ya. Belum punya akun? Tekan Daftar.",
-  ].forEach((t, i) =>
-    setTimeout(() => kotak.insertAdjacentHTML("beforeend", `<p>${esc(t)}</p>`), 2000 + i * 900),
-  );
-}
-
 function kirim(id, aksi) {
   const form = $(id);
   if (!form) return;
@@ -28,6 +10,7 @@ function kirim(id, aksi) {
       await aksi(Object.fromEntries(new FormData(form)));
     } catch (err) {
       toast(err.message);
+      if (id === "#form-login") botGagal(form.elements.username.value, err);
     }
     tombol.disabled = false;
   };
