@@ -1,7 +1,7 @@
 // Halaman Musik: cari lagu online (Audius) dan putar file dari perangkat. Muat SETELAH fitur.js
 const AUDIUS = "https://api.audius.co/v1";
 const apl = () => "app_name=NIZARSTORE" + (CONFIG.music.audiusKey ? "&api_key=" + CONFIG.music.audiusKey : "");
-let mTab = "online", mCari = "", mUrut = "baru", mTampil = [], antre = [], posisi = 0, urlLokal, lokal = [], online = [], nomorCari = 0;
+let mTab = "online", mCari = "", mUrut = "baru", mTampil = [], antre = [], posisi = 0, urlLokal, lokal = [], online = [], nomorCari = 0, offset = 0, adaLagi = false;
 let suka = [];
 try { suka = JSON.parse(localStorage.getItem("nizar-suka")) || []; } catch (e) {}
 
@@ -55,6 +55,11 @@ function gambarDaftar() {
       <span><b>${esc(l.judul)}</b><small>${esc(l.artis)} · <span data-d="${esc(l.id)}">${durasi(l.durasi)}</span></small></span></button>
       <button type="button" class="suka ${suka.includes(l.id) ? "ya" : ""}" data-s="${i}" aria-label="Suka">${ikon("hati")}</button></div>`).join("")
     || `<p class="kecil">${mTab === "file" ? "Belum ada lagu. Tekan tombol pilih di atas." : "Tidak ada lagu."}</p>`;
+  if (mTab === "online") {
+    if (adaLagi) el.insertAdjacentHTML("beforeend", `<button type="button" id="m-lagi">Muat lebih banyak</button>`);
+    if (mCari) el.insertAdjacentHTML("beforeend", `<a class="tombol" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(mCari)}">Cari di YouTube</a>`);
+    if ($("#m-lagi")) $("#m-lagi").onclick = (e) => { e.currentTarget.disabled = true; cariOnline(true); };
+  }
   el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { antre = mTampil; mainkan(+b.dataset.m); }));
   el.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => {
     const id = mTampil[b.dataset.s].id;
@@ -64,20 +69,35 @@ function gambarDaftar() {
   }));
 }
 
-async function cariOnline() {
-  const no = ++nomorCari, el = $("#m-daftar");
+// lanjut = true berarti memuat halaman hasil berikutnya
+async function cariOnline(lanjut) {
+  const no = ++nomorCari, el = $("#m-daftar"), tambah = lanjut === true;
   if (!el) return;
-  el.innerHTML = `<div class="sk"></div>`;
+  if (!tambah) { offset = 0; online = []; adaLagi = false; el.innerHTML = `<div class="sk"></div>`; }
   try {
-    const d = await json(mCari ? `${AUDIUS}/tracks/search?query=${encodeURIComponent(mCari)}&limit=40&${apl()}` : `${AUDIUS}/tracks/trending?limit=40&${apl()}`);
+    let q = db.from("lagu").select("*").eq("status", "publik").order("created_at", { ascending: false });
+    if (mCari) q = q.ilike("judul", `%${mCari}%`);
+    const halaman = `limit=20000&offset=${offset}&${apl()}`;
+    const [d, toko] = await Promise.all([
+      json(mCari ? `${AUDIUS}/tracks/search?query=${encodeURIComponent(mCari)}&${halaman}` : `${AUDIUS}/tracks/trending?${halaman}`).catch(() => null),
+      tambah ? { data: [] } : q,
+    ]);
     if (no !== nomorCari) return;
-    online = d.data.filter((t) => t.is_streamable !== false && !t.is_stream_gated).map((t) => ({
+    const punyaToko = (toko.data || []).map((l) => ({ id: "s-" + l.id, judul: l.judul, artis: l.pengunggah || "NIZAR STORE", durasi: 0, foto: l.thumbnail, url: l.url }));
+    if (!d && !punyaToko.length) throw 0;
+    const ada = new Set(online.map((l) => l.id));
+    const baru = (d?.data || []).filter((t) => t.is_streamable !== false && !t.is_stream_gated && !ada.has("a-" + t.id)).map((t) => ({
       id: "a-" + t.id, judul: t.title, artis: t.user?.name || "Tanpa nama artis", durasi: t.duration,
       foto: t.artwork?.["150x150"], url: `${AUDIUS}/tracks/${t.id}/stream?${apl()}`,
     }));
+    online = [...online, ...punyaToko, ...baru];
+    offset += 100;
+    adaLagi = d?.data?.length === 100 && baru.length > 0;
     if (mTab === "online") gambarDaftar();
   } catch (e) {
-    if (no === nomorCari && mTab === "online" && $("#m-daftar")) $("#m-daftar").innerHTML = `<p class="kartu">Pencarian online gagal. Cek internet lalu coba lagi.</p>`;
+    if (no !== nomorCari || mTab !== "online" || !$("#m-daftar")) return;
+    if (tambah) { toast("Gagal memuat lagu berikutnya"); gambarDaftar(); }
+    else $("#m-daftar").innerHTML = `<p class="kartu">Pencarian online gagal. Cek internet lalu coba lagi.</p>`;
   }
 }
 
@@ -146,7 +166,8 @@ async function halamanMusik() {
         <input type="file" id="m-input" accept="audio/*" multiple hidden></div>
       <input id="m-cari" type="search" placeholder="Cari judul atau artis" aria-label="Cari lagu" value="${esc(mCari)}">
       <select id="m-urut" aria-label="Urutkan"><option value="baru">Baru masuk</option><option value="judul">Judul A-Z</option><option value="suka">Disukai</option></select>
-      <div id="m-daftar"></div>`,
+      <div id="m-daftar"></div>
+      <a class="tombol" href="#backsound">${ikon("upload")} Upload atau request lagu</a>`,
     pasang() {
       $("#m-urut").value = mUrut;
       $("#m-urut").onchange = (e) => { mUrut = e.target.value; gambarDaftar(); };
@@ -190,6 +211,7 @@ const menuSebelumMusik = pasangMenu;
 pasangMenu = (admin) => {
   if ($(".bawah")) return;
   menuSebelumMusik(admin);
+  document.querySelectorAll('a[href="#backsound"]').forEach((a) => a.remove());
   $("#lembar").insertAdjacentHTML("beforeend", I("", "musik", "Musik"));
   $("aside nav #logout").insertAdjacentHTML("beforebegin", I("", "musik", "Musik"));
   hiasMenu();
