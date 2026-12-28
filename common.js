@@ -90,8 +90,10 @@ function jalankan(halaman) {
   halaman.home = () => beranda(asli, admin);
   halaman.generator = () => halamanGenerator(admin);
   halaman.downloader = halamanDownloader;
+  halaman.upload = halamanUpload;
+  halaman.tampilan = halamanTampilan;
   halaman.akun = halamanAkun;
-  halaman.backsound = statis(`<h1>Pilih Backsound</h1><p class="kartu">Coming soon 🎵</p>`);
+  halaman.backsound = statis(`<section class="dl-head"><span class="eyebrow">AUDIO LIBRARY</span><h1>PILIH BACKSOUND</h1><p>Pusat pilihan audio untuk konten kamu.</p></section><section class="kartu backsound-empty"><div class="sound-orb">♫</div><h2>Library backsound</h2><p>Koleksi backsound belum ditambahkan.</p></section>`);
   halaman.info = statis(`<h1>Info</h1><div class="kartu"><h2>${esc(CONFIG.namaToko)}</h2><p>Top up, produk digital, dan lainnya.</p><a class="tombol" target="_blank" href="${wa("Halo admin")}">Chat WhatsApp</a></div>`);
   pasangMenu(admin);
   let urutan = 0,
