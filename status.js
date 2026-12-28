@@ -1,6 +1,6 @@
 // Status ala WhatsApp + perbaikan video profil. Muat SETELAH pintar.js
 document.head.insertAdjacentHTML("beforeend", `<style>
-.profil-video>video{display:block;width:100%;max-height:230px;aspect-ratio:16/9;object-fit:cover;border-radius:18px;background:#000}
+.profil-video>video,.bingkai>video{display:block;width:100%;max-height:230px;aspect-ratio:16/9;object-fit:cover;border-radius:18px;background:#000}
 .bingkai{position:relative;margin-bottom:14px}
 .suara{position:absolute;right:10px;bottom:10px;margin:0;padding:7px 12px;border-radius:30px;background:#000a}
 #fs:not(.buka){display:none}
