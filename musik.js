@@ -156,7 +156,7 @@ async function halamanMusik() {
   if (!lokal.length) lokal = (await gudang("readonly", (s) => s.getAll()).catch(() => [])) || [];
   const tab = (k, n) => `<button type="button" data-tab="${k}" class="${mTab === k ? "nyala" : ""}">${n}</button>`;
   return {
-    html: `<section class="musik-atas">${ikon("backsound")}<h1>Lagu kamu</h1><p id="m-jumlah">0 lagu</p></section>
+    html: `<section class="musik-atas">${ikon("backsound")}<h1>Lagu kamu</h1><p id="m-jumlah">0 lagu</p><small>versi 3</small></section>
       <div class="dua-tombol"><button type="button" id="m-putar">${ikon("putar")} Putar</button><button type="button" id="m-acak" class="garis">${ikon("acak")} Acak</button></div>
       <div class="tab">${tab("online", "Semua")}${tab("file", "File sendiri")}</div>
       <div id="m-pilih" ${mTab === "file" ? "" : "hidden"}>
