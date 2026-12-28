@@ -55,7 +55,11 @@
   <script src="pintar.js"></script>
 
   <script>
-    document.querySelector("#tamu").onclick = () => {
+    // membuka halaman login = bukan tamu lagi
+    sessionStorage.removeItem("ryzen_guest");
+
+    document.querySelector("#tamu").onclick = async () => {
+      await db.auth.signOut({ scope: "local" });
       sessionStorage.setItem("ryzen_guest", "true");
       location.replace("app.html");
     };
