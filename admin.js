@@ -31,51 +31,51 @@
       };
     },
     async produk() {
-      setTimeout(() => document.querySelectorAll("[data-edit]").forEach((b) => {
-        if (b.nextElementSibling?.dataset.buang) return;
-        const h = document.createElement("button");
-        h.className = "bahaya"; h.textContent = "Hapus"; h.dataset.buang = b.dataset.edit;
-        h.onclick = async () => { if (!confirm("Hapus produk ini?")) return; await ambil(db.from("products").delete().eq("id", h.dataset.buang)); location.reload(); };
-        b.after(h);
-      }), 500);
       const [p, f] = await Promise.all([
         ambil(db.from("products").select("*").order("created_at", { ascending: false })),
         ambil(db.from("product_files").select("*")),
       ]);
+      const kartu = (x) => `<article class="kartu">
+        ${aman(x.gambar) ? `<img src="${aman(x.gambar)}" alt="">` : ""}
+        <h2>${esc(x.nama)}</h2><p class="kecil">${esc(x.deskripsi)}</p><p class="harga">${rp(x.harga)}</p>
+        ${x.aktif ? "" : '<span class="status batal">disembunyikan</span>'}
+        <div class="produk-aksi"><button class="garis" data-edit="${x.id}">Ubah</button><button class="bahaya" data-buang="${x.id}">Hapus</button></div></article>`;
       return {
-        html: `<h1>Produk</h1><form id="fp" class="kartu"><input type="hidden" name="id">
+        html: `<h1>Produk digital</h1><button type="button" id="tambah-produk">+ Tambah produk</button>
+        <form id="fp" class="kartu" hidden><input type="hidden" name="id">
         <label>Nama<input name="nama" required></label><label>Harga (angka saja)<input name="harga" type="number" min="0" required></label>
         <label>Deskripsi<textarea name="deskripsi"></textarea></label><label>Link gambar (https)<input name="gambar" type="url"></label>
         <label>Link file produk (rahasia, muncul setelah lunas)<input name="url" type="url" required></label>
-        <label>Tampilkan di toko<input name="aktif" type="checkbox" checked></label><button>Simpan produk</button></form>
-        ${p.map((x) => `<div class="kartu baris"><span>${esc(x.nama)}<br><span class="harga">${rp(x.harga)}</span> ${x.aktif ? "" : '<span class="status batal">disembunyikan</span>'}</span><button class="garis" data-edit="${x.id}">Ubah</button></div>`).join("")}`,
+        <label>Tampilkan di toko<input name="aktif" type="checkbox" checked></label><button>Simpan produk</button><button type="button" id="batal-produk" class="garis">Batal</button></form>
+        <input id="cari" placeholder="Cari produk" aria-label="Cari produk"><div class="grid">${p.map(kartu).join("") || "Belum ada produk."}</div>`,
         pasang() {
           const form = $("#fp");
+          const buka = (x) => {
+            form.reset();
+            ["id", "nama", "harga", "deskripsi", "gambar"].forEach((k) => (form.elements[k].value = x?.[k] ?? ""));
+            form.elements.url.value = f.find((i) => i.product_id === x?.id)?.url || "";
+            form.elements.aktif.checked = x?.aktif ?? true;
+            form.hidden = false;
+            form.scrollIntoView({ behavior: "smooth" });
+          };
+          $("#tambah-produk").onclick = () => buka();
+          $("#batal-produk").onclick = () => { form.reset(); form.hidden = true; };
+          $("#cari").oninput = (e) => document.querySelectorAll("#isi article").forEach(
+            (a) => (a.hidden = !a.querySelector("h2").textContent.toLowerCase().includes(e.target.value.toLowerCase())));
           document.querySelectorAll("[data-edit]").forEach(
-            (b) =>
-              (b.onclick = () => {
-                const x = p.find((i) => i.id === b.dataset.edit);
-                ["id", "nama", "harga", "deskripsi", "gambar"].forEach(
-                  (k) => (form.elements[k].value = x[k] ?? ""),
-                );
-                form.elements.url.value = f.find((i) => i.product_id === x.id)?.url || "";
-                form.elements.aktif.checked = x.aktif;
-                form.scrollIntoView({ behavior: "smooth" });
-              }),
-          );
+            (b) => (b.onclick = () => buka(p.find((i) => String(i.id) === b.dataset.edit))));
+          document.querySelectorAll("[data-buang]").forEach((b) => (b.onclick = async () => {
+            if (!confirm("Hapus produk ini?")) return;
+            await ambil(db.from("products").delete().eq("id", b.dataset.buang));
+            toast("Produk dihapus");
+            render();
+          }));
           form.onsubmit = async (e) => {
             e.preventDefault();
             const d = Object.fromEntries(new FormData(form));
-            const baris = {
-              nama: d.nama,
-              harga: Number(d.harga),
-              deskripsi: d.deskripsi,
-              gambar: d.gambar,
-              aktif: form.elements.aktif.checked,
-            };
+            const baris = { nama: d.nama, harga: Number(d.harga), deskripsi: d.deskripsi, gambar: d.gambar, aktif: form.elements.aktif.checked };
             if (d.id) baris.id = d.id;
             const hasil = await ambil(db.from("products").upsert(baris).select().single());
-            form.elements.id.value = hasil.id;
             await ambil(db.from("product_files").upsert({ product_id: hasil.id, url: d.url }));
             toast("Produk disimpan");
             render();
